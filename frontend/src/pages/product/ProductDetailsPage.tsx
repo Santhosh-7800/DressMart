@@ -77,8 +77,8 @@ export function ProductDetailsPage() {
   const { recordView, recentlyViewed, isLoading: isLoadingRecentlyViewed } = useRecentlyViewed();
   const { addItem } = useCart();
   const { isWishlisted, toggle } = useWishlist();
-  const { isAuthenticated } = useAuth();
-  const [pincode, setPincode] = useLocalStorage('dressmart:pincode', '400001');
+  const { isAuthenticated, identityId } = useAuth();
+  const [pincode, setPincode] = useLocalStorage(`dressmart:pincode:${identityId}`, '400001');
   const { data: coupons } = useCoupons();
   const { defaultAddress } = useDefaultAddress();
   const { data: platformSettings } = usePlatformSettings();
@@ -189,7 +189,7 @@ export function ProductDetailsPage() {
   );
   const freeDeliveryThreshold = platformSettings?.free_shipping_threshold ?? 999;
   const qualifiesForFreeDelivery = displayPrice >= freeDeliveryThreshold;
-  /** Cosmetic loyalty-points teaser only — DressMart has no wallet/redemption system yet, so this is
+  /** Cosmetic loyalty-points teaser only — DS Looks has no wallet/redemption system yet, so this is
    *  deliberately framed as a point count rather than a "worth ₹X cash" claim (which would be a
    *  concrete, unbacked promise to a real buyer). */
   const rewardPoints = Math.round(displayPrice * 0.05);
@@ -253,7 +253,7 @@ export function ProductDetailsPage() {
     const url = window.location.href;
     const priceLine =
       displayPrice < product.mrp ? `${formatCurrency(displayPrice)} (MRP ${formatCurrency(product.mrp)})` : formatCurrency(displayPrice);
-    const text = `${product.name} — ${priceLine}\nCheck it out on DressMart!`;
+    const text = `${product.name} — ${priceLine}\nCheck it out on DS Looks!`;
 
     if (Capacitor.isNativePlatform()) {
       // The native share sheet (WhatsApp, Instagram, ...) only accepts a local file:// URI for an
@@ -324,7 +324,7 @@ export function ProductDetailsPage() {
             )}
             {rewardPoints > 0 && (
               <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
-                <Gift size={13} /> Earn {rewardPoints} DressMart Coins on this order
+                <Gift size={13} /> Earn {rewardPoints} DS Looks Coins on this order
               </p>
             )}
           </div>

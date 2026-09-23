@@ -104,10 +104,11 @@ export function StaffDashboardPage() {
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-acc-text-secondary">Overview</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {isLoadingProducts ? (
-            Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[74px] w-full" />)
+            Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-[74px] w-full" />)
           ) : (
             <>
-              <StatCard icon={Package} label="Total Products Added" value={myProducts.length} to="/staff/products" />
+              <StatCard icon={Package} label="Total Products" value={products.length} to="/staff/products" />
+              <StatCard icon={PackagePlus} label="My Products Added" value={myProducts.length} to="/staff/products" />
               <StatCard icon={FileCheck2} label="Published Products" value={publishedCount} to="/staff/products" />
               <StatCard icon={FileEdit} label="Draft Products" value={draftCount} to="/staff/products" />
               <StatCard icon={PackagePlus} label="Products Added Today" value={todayCount} to="/staff/products" />

@@ -149,14 +149,41 @@ const FEATURED_SLIDES: PromoSlide[] = [
     imageAlt: 'Three boys in trendy graphic tees and casual jackets',
   },
   {
-    id: 'men-new-season',
+    // Pre-designed DS Looks campaign graphics (text/CTA already baked into each image) — see
+    // `flat` below and the 'fashion-sale' slide's own comment for why label/title/subtitle/
+    // ctaLabel go unused for rendering. Three separate slides (one per uploaded banner) so all of
+    // them actually appear in the rotation instead of only the first.
+    id: 'ds-looks-1',
     label: 'New Season',
-    title: 'Sharp Looks, Everyday',
+    title: 'DS Looks — Wear Your Story',
     subtitle: "Men's fashion from ₹499",
     ctaLabel: 'Shop Men',
     href: '/men',
-    image: '/images/banners/men-new-season.jpg',
-    imageAlt: 'Man wearing a navy overshirt and sunglasses',
+    image: '/images/banners/ds-looks-1.png',
+    imageAlt: '',
+    flat: true,
+  },
+  {
+    id: 'ds-looks-2',
+    label: 'New Season',
+    title: 'DS Looks — Look Good, Live Bolder',
+    subtitle: "Men's fashion from ₹499",
+    ctaLabel: 'Shop Men',
+    href: '/men',
+    image: '/images/banners/ds-looks-2.png',
+    imageAlt: '',
+    flat: true,
+  },
+  {
+    id: 'ds-looks-3',
+    label: 'New Season',
+    title: 'DS Looks — Good Outfits, Better Friends',
+    subtitle: "Men's fashion from ₹499",
+    ctaLabel: 'Shop Men',
+    href: '/men',
+    image: '/images/banners/ds-looks-3.png',
+    imageAlt: '',
+    flat: true,
   },
   {
     id: 'fashion-sale',
@@ -359,10 +386,10 @@ const WHY_SHOP_ITEMS: { icon: LucideIcon; title: string; description: string }[]
   { icon: Headphones, title: '24x7 Support', description: "Our support team's here whenever you need us." },
 ];
 
-function WhyShopDressMart() {
+function WhyShopDSLooks() {
   return (
     <section className="container-app py-6">
-      <h2 className="mb-4 text-xl font-bold text-[#111827] dark:text-white">Why Shop DressMart</h2>
+      <h2 className="mb-4 text-xl font-bold text-[#111827] dark:text-white">Why Shop DS Looks</h2>
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {WHY_SHOP_ITEMS.map(({ icon: Icon, title, description }) => (
           <motion.div
@@ -398,7 +425,7 @@ export function HomePage() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-      <Seo title="Home" description="DressMart — premium online shopping for Men's and Kids' wear. Shop shirts, jeans, jackets, shoes and more." />
+      <Seo title="Home" description="DS Looks — premium online shopping for Men's and Kids' wear. Shop shirts, jeans, jackets, shoes and more." />
       <div className="container-app pt-6">
         <BannerSlider />
       </div>
@@ -425,7 +452,7 @@ export function HomePage() {
 
       <FeaturedBrandsSection />
 
-      <WhyShopDressMart />
+      <WhyShopDSLooks />
     </PullToRefresh>
   );
 }

@@ -38,9 +38,13 @@ export const removeStaff = onCall<RemoveStaffData>(async (request) =>
       throw new HttpsError('failed-precondition', 'This account is not a staff account.');
     }
 
+    // Fails closed (missing doc == not yours), not open — this only holds a single Admin today
+    // (a missing staff/{staffId} doc would previously let ownership silently go unchecked), but
+    // should the store model ever grow multiple admins, a deleted/missing extended-profile doc
+    // must never fall back to "assume authorized."
     const staffDocSnap = await db.collection('staff').doc(staffId).get();
     const staffDoc = staffDocSnap.data() as StaffProfile | undefined;
-    if (staffDoc && staffDoc.seller_id !== request.auth.uid) {
+    if (!staffDoc || staffDoc.seller_id !== request.auth.uid) {
       throw new HttpsError('permission-denied', 'You can only remove staff you created.');
     }
 

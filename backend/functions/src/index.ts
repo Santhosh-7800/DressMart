@@ -1,5 +1,5 @@
 /**
- * DressMart Cloud Functions entry point — see functions/README.md for the full contract
+ * DS Looks Cloud Functions entry point — see functions/README.md for the full contract
  * (payload/return shapes, required config/secrets, and local dev instructions).
  */
 
@@ -27,3 +27,4 @@ export { onReviewWritten } from './triggers/onReviewWritten';
 export { onSupportTicketCreated } from './triggers/onSupportTicketCreated';
 export { onSupportMessageCreated } from './triggers/onSupportMessageCreated';
 export { onSupportTicketStatusChange } from './triggers/onSupportTicketStatusChange';
+export { onUserLogin } from './triggers/onUserLogin';

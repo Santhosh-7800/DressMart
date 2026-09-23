@@ -25,11 +25,11 @@ export function Header() {
   const accountRef = useRef<HTMLDivElement>(null);
   const deliveryRef = useRef<HTMLDivElement>(null);
   const mobileDeliveryRef = useRef<HTMLDivElement>(null);
-  const { isAuthenticated, user, signOut } = useAuth();
+  const { isAuthenticated, user, signOut, identityId } = useAuth();
   const { items: wishlistItems } = useWishlist();
   const { totalItems: cartItemCount } = useCart();
   const { unreadCount } = useNotifications();
-  const [pincode] = useLocalStorage('dressmart:pincode', '400001');
+  const [pincode] = useLocalStorage(`dressmart:pincode:${identityId}`, '400001');
   // Keeps `pincode` above pinned to the user's actual default address (Addresses page, Checkout,
   // ...) — mounted here (always-rendered Header) so it stays in sync app-wide, not just when the
   // delivery dropdown happens to be open. See useDefaultAddress's docstring for the full mechanism.
@@ -58,7 +58,7 @@ export function Header() {
             </button>
             <Link to="/" className="flex shrink-0 items-center gap-2">
               <span className="text-lg font-bold tracking-tight">
-                Dress<span className="text-accent">Mart</span>
+                DS <span className="text-accent">Looks</span>
               </span>
             </Link>
             <div className="ml-auto flex shrink-0 items-center gap-3.5">
@@ -128,7 +128,7 @@ export function Header() {
 
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <span className="text-xl font-bold tracking-tight">
-            Dress<span className="text-accent">Mart</span>
+            DS <span className="text-accent">Looks</span>
           </span>
         </Link>
 

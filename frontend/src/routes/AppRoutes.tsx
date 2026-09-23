@@ -39,6 +39,7 @@ const PaymentPage = lazyWithRetry(() => import('@/pages/checkout/PaymentPage').t
 const OrderSuccessPage = lazyWithRetry(() => import('@/pages/checkout/OrderSuccessPage').then((m) => ({ default: m.OrderSuccessPage })));
 
 const OrdersPage = lazyWithRetry(() => import('@/pages/orders/OrdersPage').then((m) => ({ default: m.OrdersPage })));
+const DebugMyIdentityPage = lazyWithRetry(() => import('@/pages/DebugMyIdentityPage').then((m) => ({ default: m.DebugMyIdentityPage })));
 const OrderDetailsPage = lazyWithRetry(() => import('@/pages/orders/OrderDetailsPage').then((m) => ({ default: m.OrderDetailsPage })));
 const TrackOrderPage = lazyWithRetry(() => import('@/pages/orders/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage })));
 
@@ -69,6 +70,8 @@ const UnauthorizedPage = lazyWithRetry(() => import('@/pages/errors/Unauthorized
 const AdminDashboardPage = lazyWithRetry(() => import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 const AdminProductsPage = lazyWithRetry(() => import('@/pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })));
 const AdminProductFormPage = lazyWithRetry(() => import('@/pages/admin/AdminProductFormPage').then((m) => ({ default: m.AdminProductFormPage })));
+const AdminRandomizePricesPage = lazyWithRetry(() => import('@/pages/admin/AdminRandomizePricesPage').then((m) => ({ default: m.AdminRandomizePricesPage })));
+const AdminFixCatalogOwnershipPage = lazyWithRetry(() => import('@/pages/admin/AdminFixCatalogOwnershipPage').then((m) => ({ default: m.AdminFixCatalogOwnershipPage })));
 const AdminInventoryPage = lazyWithRetry(() => import('@/pages/admin/AdminInventoryPage').then((m) => ({ default: m.AdminInventoryPage })));
 const AdminOrdersPage = lazyWithRetry(() => import('@/pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })));
 const AdminReturnsPage = lazyWithRetry(() => import('@/pages/admin/AdminReturnsPage').then((m) => ({ default: m.AdminReturnsPage })));
@@ -182,6 +185,7 @@ export function AppRoutes() {
                 page like Wishlist/Cart rather than opening inside the "My Account" sidebar shell. */}
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+            <Route path="/debug/my-identity" element={<DebugMyIdentityPage />} />
 
             {/* Support (Phase 16) — same "standalone, not under AccountLayout" reasoning as Orders
                 above: a request's conversation view is its own full-width page, not a sidebar tab. */}
@@ -219,6 +223,8 @@ export function AppRoutes() {
             <Route path="/admin/products" element={<AdminProductsPage />} />
             <Route path="/admin/products/new" element={<AdminProductFormPage />} />
             <Route path="/admin/products/:id/edit" element={<AdminProductFormPage />} />
+            <Route path="/admin/dev-tools/randomize-prices" element={<AdminRandomizePricesPage />} />
+            <Route path="/admin/dev-tools/fix-catalog-ownership" element={<AdminFixCatalogOwnershipPage />} />
             <Route path="/admin/inventory" element={<AdminInventoryPage />} />
             <Route path="/admin/orders" element={<AdminOrdersPage />} />
             <Route path="/admin/returns" element={<AdminReturnsPage />} />

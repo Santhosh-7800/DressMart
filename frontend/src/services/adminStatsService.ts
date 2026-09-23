@@ -181,7 +181,12 @@ export const adminStatsService = {
     };
   },
 
-  async getPlatformOverview(): Promise<PlatformOverviewStats> {
+  /** `sellerId` scopes only staffMembers — a staff account has a real `seller_id` (whichever Admin
+   *  created it), so counting `role=='staff'` platform-wide would include any other seller's staff
+   *  left over from earlier testing/dev data. Orders/Revenue/Customers/Coupons stay unscoped: in
+   *  this single-shop architecture every order/customer/coupon already belongs to the one store,
+   *  and a buyer/coupon document has no `seller_id` to scope by in the first place. */
+  async getPlatformOverview(sellerId: string): Promise<PlatformOverviewStats> {
     const usersCol = collection(db, 'users');
     const ordersCol = collection(db, 'orders');
 
@@ -189,7 +194,7 @@ export const adminStatsService = {
       getAggregateFromServer(ordersCol, { total: count() }),
       getAggregateFromServer(query(ordersCol, where('payment_status', '==', 'paid')), { revenue: sum('total') }),
       getAggregateFromServer(query(usersCol, where('role', '==', 'buyer')), { total: count() }),
-      getAggregateFromServer(query(usersCol, where('role', '==', 'staff')), { total: count() }),
+      getAggregateFromServer(query(usersCol, where('role', '==', 'staff'), where('seller_id', '==', sellerId)), { total: count() }),
       listActiveCoupons(),
       ordersSince('', true, startOfTodayIso()),
       ordersSince('', true, startOfMonthIso()),

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 
 const QUICK_FAQS = [
   { q: 'How do I track my order?', a: 'Go to My Orders or use the Track Order page with your order number to see real-time delivery status.' },
-  { q: "What is DressMart's return policy?", a: 'Most items can be returned within 7 days of delivery, provided they are unused and in original packaging with tags attached.' },
+  { q: "What is DS Looks's return policy?", a: 'Most items can be returned within 7 days of delivery, provided they are unused and in original packaging with tags attached.' },
   { q: 'How do I cancel my order?', a: "You can cancel an order from the Order Details page as long as it hasn't been shipped yet." },
 ];
 

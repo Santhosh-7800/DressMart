@@ -8,7 +8,7 @@ import { initPushNotifications } from './pushNotifications';
  * WebView doesn't give an app for free the way a real native screen does:
  *
  * 1. Status bar color/style — left to its default, the status bar is the OS's generic
- *    light/white, clashing with DressMart's navy (#131921) header. Overlay is pinned to `true`
+ *    light/white, clashing with DS Looks's navy (#131921) header. Overlay is pinned to `true`
  *    explicitly (rather than left to the plugin's/OS's own default, which varies by Android
  *    version — Android 15+ forces edge-to-edge regardless of any app setting) so behavior is
  *    consistent across devices; Header.tsx's `.pt-safe` is what actually keeps its content clear

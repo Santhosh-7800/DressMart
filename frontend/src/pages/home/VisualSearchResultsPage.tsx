@@ -49,7 +49,7 @@ function loadVisualSearchState(locationState: unknown): VisualSearchState | null
 }
 
 /**
- * "DressMart AI Visual Search" results — reuses ProductGrid/ProductCard/ProductFilters exactly as
+ * "DS Looks AI Visual Search" results — reuses ProductGrid/ProductCard/ProductFilters exactly as
  * every other listing page does; the only visual-search-specific UI is the uploaded-image header,
  * the detected-category chips, and splitting the (already relevance-sorted) results into "Best
  * Matches" vs. "Similar Products" by score. A single bounded fetch (pageSize 60) rather than
@@ -245,7 +245,11 @@ export function VisualSearchResultsPage() {
               isLoading={productsQuery.isLoading}
               isError={productsQuery.isError}
               onRetry={() => productsQuery.refetch()}
-              emptyMessage="We couldn't find an exact match. Here are some similar products."
+              emptyMessage={
+                similarProducts.length > 0
+                  ? "We couldn't find an exact match. Here are some similar products."
+                  : 'No similar products found. Try another image.'
+              }
               similarityScores={similarityScores}
             />
           </section>

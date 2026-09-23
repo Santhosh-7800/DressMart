@@ -45,7 +45,7 @@ export function OrderCard({ order, onBuyAgain, onRequestReturn, onRequestExchang
               <img src={item.product_image} alt="" className="h-16 w-14 shrink-0 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{item.product_name}</p>
-                <p className="text-xs text-primary-400">{item.brand_name || 'DressMart'}</p>
+                <p className="text-xs text-primary-400">{item.brand_name || 'DS Looks'}</p>
                 <p className="text-xs text-primary-400">
                   Color: {item.color} · Size: {item.size} · Qty: {item.quantity}
                 </p>

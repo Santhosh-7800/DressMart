@@ -28,7 +28,7 @@ export function ReturnCard({ enriched }: ReturnCardProps) {
             <p className="text-sm font-semibold">{item.product_name}</p>
             <span className={RETURN_STATUS_BADGE_CLASS[r.status]}>{RETURN_STATUS_LABELS[r.status]}</span>
           </div>
-          <p className="text-xs text-primary-400">{item.brand_name || 'DressMart'}</p>
+          <p className="text-xs text-primary-400">{item.brand_name || 'DS Looks'}</p>
           <p className="mt-0.5 text-xs text-primary-400">
             Color: {item.color} · Size: {item.size} · Qty: {item.quantity}
           </p>

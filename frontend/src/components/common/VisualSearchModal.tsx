@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { FirebaseError } from 'firebase/app';
 import { Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { validateImageFile, visualSearchService } from '@/services/visualSearchService';
@@ -26,17 +27,31 @@ const STATUS_LABEL: Record<Exclude<Status, 'idle'>, string> = {
   matching: 'Finding matching products...',
 };
 
+/** Every deliberate error this flow throws (file validation, image decode, and the Cloud
+ *  Function's own HttpsError — failed-precondition/resource-exhausted/invalid-argument/
+ *  deadline-exceeded, see analyzeClothingImage.ts / callableGuard.ts) already carries a
+ *  customer-safe message by this codebase's convention, and passes straight through below.
+ *  The one case that doesn't is the callable SDK's own fallback — bare `functions/internal` with
+ *  the literal message "internal" (or no message) — which is what the client gets when it can't
+ *  parse a callable-shaped error response at all. That happens when the target Cloud Function
+ *  isn't actually deployed: the request hits a plain 404, not the callable JSON error shape.
+ *  Surfacing "internal" verbatim tells the customer nothing useful, so it's replaced with an
+ *  honest "not available" message instead — still no raw technical detail leaked. */
 function friendlyErrorMessage(err: unknown): string {
-  // Every error this flow can throw (file validation, image decode, and the Cloud Function's own
-  // HttpsError — see analyzeClothingImage.ts / callableGuard.ts) already carries a customer-safe
-  // message by this codebase's convention; a message-less/unexpected error still falls back to a
-  // generic, non-technical string rather than ever surfacing raw Firebase/network internals.
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return 'Connection failed. Please check your internet and try again.';
+  }
+  if (err instanceof FirebaseError) {
+    const message = err.message?.trim();
+    if (message && message.toLowerCase() !== 'internal') return message;
+    return 'Visual search is not available right now. Please try text search instead.';
+  }
   if (err instanceof Error && err.message) return err.message;
-  return "Unable to analyze this image. Please try another photo.";
+  return 'Unable to analyze this image. Please try another photo.';
 }
 
 /**
- * "DressMart AI Visual Search" entry point — the modal itself never navigates, just drives the
+ * "DS Looks AI Visual Search" entry point — the modal itself never navigates, just drives the
  * analyzeClothingImage flow: pick/take a photo -> compress + send to the Cloud Function -> resolve
  * relevant category slugs -> hand the result back to the caller, which commits search history and
  * navigates to the results page.
@@ -127,6 +142,8 @@ export function VisualSearchModal({ isOpen, onClose, onAnalyzed }: VisualSearchM
     } catch (err) {
       clearTimeout(analyzingTimer);
       if (cancelledRef.current) return;
+      // eslint-disable-next-line no-console -- technical detail for debugging; never shown to the customer.
+      console.error('[VisualSearchModal] analyze failed', err);
       setStatus('idle');
       setPreviewUrl(null);
       setErrorMessage(friendlyErrorMessage(err));
@@ -139,7 +156,7 @@ export function VisualSearchModal({ isOpen, onClose, onAnalyzed }: VisualSearchM
         {status === 'idle' ? (
           <>
             <p className="text-sm text-primary-500 dark:text-primary-300">
-              Take or upload a photo of a clothing item and we'll find similar products at DressMart.
+              Take or upload a photo of a clothing item and we'll find similar products at DS Looks.
             </p>
             {errorMessage && (
               <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">{errorMessage}</p>

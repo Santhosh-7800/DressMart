@@ -11,7 +11,7 @@ const BATCH_CHUNK_SIZE = 400;
  * its own dedicated removal flow (removeStaff) with the right cross-document cleanup for that role;
  * this function does not attempt to generalize to those (there is deliberately no self- or
  * admin-triggered deletion path for the single Admin account itself). A 'delivery' account is now
- * exclusively the standalone Delivery app's concern — DressMart no longer creates or removes them.
+ * exclusively the standalone Delivery app's concern — DS Looks no longer creates or removes them.
  *
  * Deliberately does NOT touch `orders` — an order is the business's own transaction/fulfillment
  * record (inventory movements, payment records, and the store's own accounting all reference it),

@@ -1,7 +1,7 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { db } from '../lib/admin';
 import { runCallable } from '../lib/callableGuard';
-import type { Profile } from '../lib/types';
+import type { Profile, StaffProfile } from '../lib/types';
 
 interface ResetStaffPasswordData {
   staffId: string;
@@ -35,6 +35,19 @@ export const resetStaffPassword = onCall<ResetStaffPasswordData>(async (request)
     const target = targetSnap.data() as Profile;
     if (target.role !== 'staff') {
       throw new HttpsError('failed-precondition', 'This account is not a staff account.');
+    }
+
+    // Security audit (2026-09): matches removeStaff.ts's ownership check, added here for the same
+    // reason — under today's single-Admin model this can never actually diverge (there's only ever
+    // one admin, so "any staff account" and "this admin's staff" are the same set), but this
+    // callable would otherwise let ANY admin request a password-reset trigger (which reveals the
+    // target's email) for a staff account belonging to a different store the moment this system
+    // ever supports more than one admin/seller. Fails closed if the extended staff/{staffId}
+    // profile doc is missing, same as removeStaff.ts.
+    const staffDocSnap = await db.collection('staff').doc(staffId).get();
+    const staffDoc = staffDocSnap.data() as StaffProfile | undefined;
+    if (!staffDoc || staffDoc.seller_id !== request.auth.uid) {
+      throw new HttpsError('permission-denied', "You can only reset a password for staff you created.");
     }
 
     return { email: target.email };

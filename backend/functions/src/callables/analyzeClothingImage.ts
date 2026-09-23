@@ -4,9 +4,9 @@ import { geminiApiKey } from '../lib/config';
 
 /**
  * Visual search's AI step: given a clothing photo, ask Gemini's vision model for the garment's
- * attributes as strict JSON (no DressMart-specific catalog knowledge here — this callable is a
+ * attributes as strict JSON (no DS Looks-specific catalog knowledge here — this callable is a
  * thin, reusable "photo -> clothing attributes" boundary; matching those attributes against the
- * actual product catalog, and normalizing color/garment names to DressMart's own vocabulary,
+ * actual product catalog, and normalizing color/garment names to DS Looks's own vocabulary,
  * happens client-side in visualSearchService.ts, which already owns that catalog knowledge — see
  * that file's docstring for why the split is drawn there instead of duplicating catalog data here).
  */
@@ -25,7 +25,7 @@ interface AnalyzeClothingImageData {
 }
 
 /** Exactly what the AI is asked for — deliberately raw/un-normalized (e.g. "navy" instead of "Navy
- *  Blue"); visualSearchService.ts maps these onto DressMart's actual catalog vocabulary. */
+ *  Blue"); visualSearchService.ts maps these onto DS Looks's actual catalog vocabulary. */
 export interface RawClothingAttributes {
   garmentType: string;
   gender: 'men' | 'kids' | 'unisex' | null;
@@ -150,7 +150,7 @@ export const analyzeClothingImage = onCall<AnalyzeClothingImageData>(
   { secrets: [geminiApiKey] },
   async (request): Promise<RawClothingAttributes> =>
     runCallable("We couldn't analyze this image. Please try another photo.", async () => {
-      // Deliberately guest-usable, same as DressMart's existing text search — only *recording*
+      // Deliberately guest-usable, same as DS Looks's existing text search — only *recording*
       // visual search history (done client-side in visualSearchService.ts) requires sign-in.
       const data = request.data;
       if (!isValidDataUrlPayload(data)) {

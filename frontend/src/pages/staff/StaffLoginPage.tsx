@@ -62,7 +62,7 @@ export function StaffLoginPage() {
     <div>
       <Seo title="Staff Login" />
       <h1 className="text-2xl font-bold">Staff Login</h1>
-      <p className="mt-1 text-sm text-primary-400">Sign in to your DressMart staff account</p>
+      <p className="mt-1 text-sm text-primary-400">Sign in to your DS Looks staff account</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
         <Input label="Email Address" type="email" placeholder="you@example.com" leftIcon={<Mail size={16} />} error={errors.email?.message} {...register('email')} />

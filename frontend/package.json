@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "DressMart frontend — React + TypeScript + Vite web app (npm workspace member; see the repo root package.json for the workspace-wide scripts and the single shared node_modules/).",
+  "description": "DS Looks frontend — React + TypeScript + Vite web app (npm workspace member; see the repo root package.json for the workspace-wide scripts and the single shared node_modules/).",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

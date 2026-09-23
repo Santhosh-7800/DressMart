@@ -6,7 +6,7 @@ import type { PlatformSettings } from '@/types';
 const SETTINGS_DOC_ID = 'config';
 
 const DEFAULT_SETTINGS: Omit<PlatformSettings, 'id'> = {
-  store_name: 'DressMart',
+  store_name: 'DS Looks',
   support_email: '',
   support_phone: '',
   gst_number: '',

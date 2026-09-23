@@ -23,7 +23,7 @@ const HERO_CONTENT: Record<
   }
 > = {
   men: {
-    image: '/images/hero/men-hero.jpg',
+    image: '/images/banners/ds-looks-3.png',
     headline: ['Style That', 'Defines You'],
     subtitle: 'Premium Quality. Latest Trends. Made for Every You.',
     features: [
@@ -103,7 +103,7 @@ export function CategoryOverviewPage({ gender, title }: CategoryOverviewPageProp
 
   return (
     <div>
-      <Seo title={title} description={`Shop the latest ${title} collection at DressMart.`} />
+      <Seo title={title} description={`Shop the latest ${title} collection at DS Looks.`} />
       <CategoryHero gender={gender} />
 
       <div id="category-grid" className="container-app py-8">

@@ -83,7 +83,7 @@ export function AdminOrdersPage() {
 
   if (isLoading) {
     return (
-      <div className="container-app py-8 space-y-3">
+      <div className="py-8 space-y-3">
         <Skeleton className="h-8 w-1/3" />
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-32 w-full" />
@@ -92,7 +92,7 @@ export function AdminOrdersPage() {
   }
 
   return (
-    <div className="container-app py-8">
+    <div className="py-8">
       <Seo title="Seller Orders" />
       <h1 className="mb-4 text-2xl font-bold">Orders</h1>
 

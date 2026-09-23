@@ -59,6 +59,7 @@ export interface Profile {
   role: UserRole;
   created_at: string;
   updated_at: string;
+  last_login_at?: string;
   store_name?: string;
   gst_number?: string;
   seller_id?: string;

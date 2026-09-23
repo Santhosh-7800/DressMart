@@ -4,7 +4,7 @@ import { formatCurrency, formatDateTime } from '@/lib/utils';
 /** Generates and downloads a plain-text tax invoice for an order — shared by Order Details and My Orders. */
 export function downloadInvoice(order: Order): void {
   const lines = [
-    `DressMart — Tax Invoice`,
+    `DS Looks — Tax Invoice`,
     `Order Number: ${order.order_number}`,
     `Placed on: ${formatDateTime(order.placed_at)}`,
     `Payment Method: ${order.payment_method.toUpperCase()}`,

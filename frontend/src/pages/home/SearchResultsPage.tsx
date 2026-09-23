@@ -112,7 +112,7 @@ export function SearchResultsPage() {
         <Seo title="Search" />
         <div className="mb-2 flex items-center gap-2 text-primary-400">
           <SearchIcon size={18} />
-          <h1 className="text-lg font-semibold text-primary-900 dark:text-white">Search DressMart</h1>
+          <h1 className="text-lg font-semibold text-primary-900 dark:text-white">Search DS Looks</h1>
         </div>
         <SearchLanding onPick={pickTerm} />
       </div>

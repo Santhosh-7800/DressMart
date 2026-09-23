@@ -2,7 +2,7 @@
   "name": "dressmart-mobile",
   "private": true,
   "version": "1.0.0",
-  "description": "DressMart Capacitor Android shell — wraps the built web app (../dist). Not an npm workspace member — these plugin entries exist only so `cap sync` (run from this directory) can detect which native Android plugins to wire into capacitor.build.gradle; actual installs are hoisted from the root package.json.",
+  "description": "DS Looks Capacitor Android shell — wraps the built web app (../dist). Not an npm workspace member — these plugin entries exist only so `cap sync` (run from this directory) can detect which native Android plugins to wire into capacitor.build.gradle; actual installs are hoisted from the root package.json.",
   "dependencies": {
     "@capacitor/android": "^8.4.2",
     "@capacitor/app": "^8.1.1",

@@ -56,6 +56,16 @@ export const createAdmin = onCall<CreateAdminData>(async (request) =>
         if (setupSnap.exists && setupSnap.data()?.admin_created) {
           throw new HttpsError('already-exists', 'An Admin account already exists.');
         }
+        // Security audit (2026-09) defense-in-depth: the check above trusts a single boolean flag.
+        // It's not client-reachable (system/setup is write:false in firestore.rules — only this
+        // transaction can ever set it), so this isn't exploitable today, but a corroborating check
+        // against an actual admin *account* means a future admin-deletion feature, a manual Console
+        // edit, or any other trusted process that ever clears/omits that flag can't silently let a
+        // second admin be minted alongside an existing one.
+        const existingAdmin = await tx.get(db.collection('users').where('role', '==', 'admin').limit(1));
+        if (!existingAdmin.empty) {
+          throw new HttpsError('already-exists', 'An Admin account already exists.');
+        }
 
         const now = new Date().toISOString();
         const profile: Omit<Profile, 'id'> = {

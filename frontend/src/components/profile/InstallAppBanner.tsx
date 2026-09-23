@@ -42,7 +42,7 @@ export function InstallAppBanner() {
             <Download size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-acc-text dark:text-white">Install DressMart</p>
+            <p className="text-sm font-semibold text-acc-text dark:text-white">Install DS Looks</p>
             <p className="text-xs text-acc-text-secondary">Add it to your home screen for a faster, full-screen shopping experience.</p>
             <div className="mt-3 flex gap-2">
               <Button size="sm" variant="account" onClick={handleInstall}>

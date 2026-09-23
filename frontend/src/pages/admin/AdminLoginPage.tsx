@@ -77,7 +77,7 @@ export function AdminLoginPage() {
     <div>
       <Seo title="Seller Login" />
       <h1 className="text-2xl font-bold">Seller Login</h1>
-      <p className="mt-1 text-sm text-primary-400">Sign in to manage your DressMart store</p>
+      <p className="mt-1 text-sm text-primary-400">Sign in to manage your DS Looks store</p>
 
       <div className="mt-5 flex gap-2 rounded-xl bg-primary-50 p-1 dark:bg-primary-800">
         <button

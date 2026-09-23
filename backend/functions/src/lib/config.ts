@@ -19,3 +19,14 @@ export const razorpayKeySecret = defineSecret('RAZORPAY_KEY_SECRET');
  * paid API calls, so it must never reach the client. See README.md for how to obtain and set it.
  */
 export const geminiApiKey = defineSecret('GEMINI_API_KEY');
+
+/**
+ * SMTP credentials for outbound account emails (currently: the new-login notification sent by
+ * onUserLogin.ts). EMAIL_HOST/EMAIL_PORT/EMAIL_USER are not sensitive on their own — EMAIL_USER is
+ * a plain mailbox address — so they're plain string params; EMAIL_PASS (an SMTP password / app
+ * password) is a Secret Manager secret like RAZORPAY_KEY_SECRET above.
+ */
+export const emailHost = defineString('EMAIL_HOST', { default: 'smtp.gmail.com' });
+export const emailPort = defineString('EMAIL_PORT', { default: '465' });
+export const emailUser = defineString('EMAIL_USER');
+export const emailPass = defineSecret('EMAIL_PASS');

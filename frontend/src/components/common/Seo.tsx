@@ -5,7 +5,7 @@ interface SeoProps {
   description?: string;
 }
 
-const SITE_NAME = 'DressMart';
+const SITE_NAME = 'DS Looks';
 
 export function Seo({ title, description }: SeoProps) {
   useEffect(() => {

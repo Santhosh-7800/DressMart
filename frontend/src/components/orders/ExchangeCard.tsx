@@ -28,7 +28,7 @@ export function ExchangeCard({ enriched }: ExchangeCardProps) {
             <p className="text-sm font-semibold">{item.product_name}</p>
             <span className={EXCHANGE_STATUS_BADGE_CLASS[e.status]}>{EXCHANGE_STATUS_LABELS[e.status]}</span>
           </div>
-          <p className="text-xs text-primary-400">{item.brand_name || 'DressMart'}</p>
+          <p className="text-xs text-primary-400">{item.brand_name || 'DS Looks'}</p>
           <p className="mt-0.5 text-xs text-primary-400">
             Current: Size {item.size} · Color {item.color} → Desired: Size {e.desired_size} · Color {e.desired_color}
           </p>

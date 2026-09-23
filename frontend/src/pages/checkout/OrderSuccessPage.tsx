@@ -63,7 +63,7 @@ export function OrderSuccessPage() {
           <CheckCircle2 size={32} className="text-emerald-600" />
         </div>
         <h1 className="text-xl font-bold">Order Placed Successfully!</h1>
-        <p className="mt-2 text-sm text-primary-400">Thank you for shopping with DressMart. A confirmation has been sent to your registered email.</p>
+        <p className="mt-2 text-sm text-primary-400">Thank you for shopping with DS Looks. A confirmation has been sent to your registered email.</p>
 
         <div className="mt-6 space-y-2 rounded-xl bg-primary-50 p-4 text-left text-sm dark:bg-primary-800">
           <div className="flex justify-between">

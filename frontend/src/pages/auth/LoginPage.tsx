@@ -58,7 +58,7 @@ export function LoginPage() {
     <div>
       <Seo title="Login" />
       <h1 className="text-2xl font-bold tracking-tight text-primary-900 dark:text-white sm:text-3xl">Welcome back</h1>
-      <p className="mt-2 text-sm text-primary-400">Login to continue to DressMart</p>
+      <p className="mt-2 text-sm text-primary-400">Login to continue to DS Looks</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
         <Input label="Email Address" type="email" placeholder="you@example.com" leftIcon={<Mail size={16} />} error={errors.email?.message} {...register('email')} />

@@ -123,8 +123,9 @@ export function StaffMobileHome() {
           Array.from({ length: 3 }).map((_, i) => <StatCardSkeleton key={i} />)
         ) : (
           <>
+            <StatCard icon={Package} label="Total Products" value={products.length} to="/staff/products" />
+            <StatCard icon={PackagePlus} label="My Products" value={myProducts.length} to="/staff/products" />
             <StatCard icon={PackagePlus} label="Added Today" value={todayCount} />
-            <StatCard icon={Package} label="Total Products" value={myProducts.length} to="/staff/products" />
             <StatCard icon={FileEdit} label="Draft Products" value={draftCount} to="/staff/products" />
           </>
         )}

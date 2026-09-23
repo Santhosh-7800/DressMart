@@ -8,7 +8,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'com.dressmart.app',
-  appName: 'DressMart',
+  appName: 'DS Looks',
   // dist/ stays at the repo root (shared with the GitHub Pages web deploy) — this config now
   // lives one level down in mobile/, hence '../dist'.
   webDir: '../dist',

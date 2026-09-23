@@ -22,6 +22,15 @@ function toOrder(snap: { id: string; data: () => Record<string, unknown> }): Ord
   return { id: snap.id, ...snap.data() } as Order;
 }
 
+/** Every order onSnapshot listener below passes this as its error handler — without one, a real
+ *  Firestore error (permission-denied, a missing index, a broken realtime connection) is silently
+ *  swallowed: the success callback simply never fires again, which looks identical to "zero
+ *  results" to anyone watching the resulting UI. This at least puts the real error where it can be
+ *  found (the console / `adb logcat`) instead of nowhere. */
+function logSnapshotError(context: string) {
+  return (error: unknown) => console.error(`[orderService] ${context} listener error`, error);
+}
+
 export interface AdvanceStatusInput {
   nextStatus: OrderStatus;
   note?: string;
@@ -57,18 +66,22 @@ export const orderService = {
   /** Realtime — buyer's own orders list updates live as a seller advances status, no polling. */
   subscribeForBuyer(buyerId: string, callback: (orders: Order[]) => void): Unsubscribe {
     const q = query(collection(db, ORDERS_COLLECTION), where('buyer_id', '==', buyerId), orderBy('placed_at', 'desc'));
-    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)));
+    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)), logSnapshotError('subscribeForBuyer'));
   },
 
   /** Realtime — single order detail/tracking page. */
   subscribeToOrder(orderId: string, callback: (order: Order | null) => void): Unsubscribe {
-    return onSnapshot(doc(db, ORDERS_COLLECTION, orderId), (snap) => callback(snap.exists() ? toOrder(snap) : null));
+    return onSnapshot(
+      doc(db, ORDERS_COLLECTION, orderId),
+      (snap) => callback(snap.exists() ? toOrder(snap) : null),
+      logSnapshotError('subscribeToOrder'),
+    );
   },
 
   /** Realtime — every seller-scoped shipment sharing one checkout (order success/tracking pages). */
   subscribeToOrderGroup(buyerId: string, groupId: string, callback: (orders: Order[]) => void): Unsubscribe {
     const q = query(collection(db, ORDERS_COLLECTION), where('buyer_id', '==', buyerId), where('group_id', '==', groupId));
-    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)));
+    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)), logSnapshotError('subscribeToOrderGroup'));
   },
 
   /** Buyer-only, pre-shipping cancellation — runs through the Cloud Function so inventory restock happens atomically. */
@@ -94,7 +107,7 @@ export const orderService = {
     const q = isHeadSeller
       ? query(collection(db, ORDERS_COLLECTION), orderBy('placed_at', 'desc'))
       : query(collection(db, ORDERS_COLLECTION), where('seller_id', '==', sellerId), orderBy('placed_at', 'desc'));
-    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)));
+    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)), logSnapshotError('subscribeForSeller'));
   },
 
   /**
@@ -120,7 +133,7 @@ export const orderService = {
     if (statusFilter !== 'all') constraints.push(where('status', '==', statusFilter));
     constraints.push(orderBy('placed_at', 'desc'), limit(maxDocs));
     const q = query(collection(db, ORDERS_COLLECTION), ...constraints);
-    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)));
+    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)), logSnapshotError('subscribeOrdersForSellerPaged'));
   },
 
   /** Realtime, bounded (limit 10) — the Dashboard's "Recent Orders" feed. Deliberately a separate
@@ -130,7 +143,7 @@ export const orderService = {
     const q = isHeadSeller
       ? query(collection(db, ORDERS_COLLECTION), orderBy('placed_at', 'desc'), limit(maxDocs))
       : query(collection(db, ORDERS_COLLECTION), where('seller_id', '==', sellerId), orderBy('placed_at', 'desc'), limit(maxDocs));
-    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)));
+    return onSnapshot(q, (snap) => callback(snap.docs.map(toOrder)), logSnapshotError('subscribeRecentForSeller'));
   },
 
   /** Plain Firestore update — firestore.rules already allow the Admin to advance status/tracking

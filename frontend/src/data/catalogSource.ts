@@ -33,7 +33,7 @@ export const BRAND_DEFS: BrandDef[] = [
 
   // Named brands used by the curated Shirts catalog (real marketplace-listing names, matching the
   // real product photography sourced for those SKUs — kept distinct from the fictional roster above).
-  { name: 'DressMart Collection', slug: 'dressmart-collection', description: "DressMart's own in-house shirt label.", isFeatured: true, focus: 'men' },
+  { name: 'DS Looks Collection', slug: 'dressmart-collection', description: "DS Looks's own in-house shirt label.", isFeatured: true, focus: 'men' },
   { name: 'The Indian Garage Co', slug: 'the-indian-garage-co', description: 'Slim-fit casualwear with a modern edge.', isFeatured: false, focus: 'men' },
   { name: 'Thomas Scott', slug: 'thomas-scott', description: 'Contemporary printed and casual shirting.', isFeatured: false, focus: 'men' },
   { name: 'DHRUVI TRENDZ', slug: 'dhruvi-trendz', description: 'Vacation and resort-ready prints.', isFeatured: false, focus: 'men' },

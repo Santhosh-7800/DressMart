@@ -76,7 +76,7 @@ export function ProductListingPage({ gender }: ProductListingPageProps) {
 
   return (
     <div className="container-app py-6">
-      <Seo title={categoryLabel} description={`Shop ${categoryLabel} at DressMart — best prices, fast delivery, easy returns.`} />
+      <Seo title={categoryLabel} description={`Shop ${categoryLabel} at DS Looks — best prices, fast delivery, easy returns.`} />
 
       <div className="mb-4 flex items-center justify-between">
         <div>

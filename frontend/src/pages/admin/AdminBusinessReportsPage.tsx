@@ -211,7 +211,7 @@ export function AdminBusinessReportsPage() {
 
   const buildExportInput = (): ReportExportInput => ({
     filenamePrefix: 'dressmart-business-report',
-    reportTitle: `DressMart Business Report — ${resolved.label}`,
+    reportTitle: `DS Looks Business Report — ${resolved.label}`,
     summary: [
       { label: 'Period', value: `${formatDate(resolved.current.start.toISOString())} to ${formatDate(resolved.current.end.toISOString())}` },
       { label: 'Total Sales', value: formatCurrency(currentSales.netSales) },

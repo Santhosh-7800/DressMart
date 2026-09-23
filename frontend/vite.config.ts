@@ -28,8 +28,8 @@ export default defineConfig({
       // additional one (app-shell precache + runtime image caching) and must not clobber that file.
       injectRegister: 'auto',
       manifest: {
-        name: 'DressMart',
-        short_name: 'DressMart',
+        name: 'DS Looks',
+        short_name: 'DS Looks',
         description: "Premium online shopping for Men's and Kids' wear",
         theme_color: '#131921',
         background_color: '#131921',
@@ -38,9 +38,9 @@ export default defineConfig({
         start_url: base,
         scope: base,
         icons: [
-          { src: '/icons/icon.svg', sizes: '192x192', type: 'image/svg+xml' },
-          { src: '/icons/icon.svg', sizes: '512x512', type: 'image/svg+xml' },
-          { src: '/icons/icon-maskable.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

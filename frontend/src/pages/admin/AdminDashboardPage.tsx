@@ -66,8 +66,8 @@ export function AdminDashboardPage() {
   });
 
   const platformQuery = useQuery({
-    queryKey: queryKeys.admin.platformOverview,
-    queryFn: () => adminStatsService.getPlatformOverview(),
+    queryKey: [...queryKeys.admin.platformOverview, sellerId],
+    queryFn: () => adminStatsService.getPlatformOverview(sellerId),
     enabled: isAdmin,
   });
 

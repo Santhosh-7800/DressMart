@@ -53,7 +53,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               <div className="flex items-center gap-3">
                 {isAuthenticated && user && <Avatar src={avatarUrl} name={user.full_name} size="md" />}
                 <div>
-                  <p className="font-semibold">{isAuthenticated ? user?.full_name : 'Welcome to DressMart'}</p>
+                  <p className="font-semibold">{isAuthenticated ? user?.full_name : 'Welcome to DS Looks'}</p>
                   {!isAuthenticated && (
                     <Link to="/login" onClick={onClose} className="text-sm text-accent-600">
                       Login / Sign up

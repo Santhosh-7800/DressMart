@@ -21,8 +21,8 @@ export function PaymentsSummary({ sellerId, isHeadSeller }: PaymentsSummaryProps
     enabled: Boolean(sellerId),
   });
   const platformQuery = useQuery({
-    queryKey: queryKeys.admin.platformOverview,
-    queryFn: () => adminStatsService.getPlatformOverview(),
+    queryKey: [...queryKeys.admin.platformOverview, sellerId],
+    queryFn: () => adminStatsService.getPlatformOverview(sellerId),
     enabled: isHeadSeller,
   });
   const weeklyRevenue = useWeeklyRevenue(sellerId, isHeadSeller);

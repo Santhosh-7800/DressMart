@@ -6,6 +6,7 @@ import {
   connectFirestoreEmulator,
   persistentLocalCache,
   persistentMultipleTabManager,
+  persistentSingleTabManager,
   memoryLocalCache,
 } from 'firebase/firestore';
 import { getStorage, connectStorageEmulator } from 'firebase/storage';
@@ -97,9 +98,26 @@ export const auth = getAuth(app);
  * state" crash — the watch-stream state machine can't reconcile old cached resume tokens/documents
  * against a completely different server dataset. Plain in-memory cache resets on every page load,
  * so it never accumulates that kind of stale state. Real production users keep full persistence.
+ *
+ * `persistentMultipleTabManager` coordinates the cache across several *browser tabs* sharing one
+ * IndexedDB origin — meaningless inside the Capacitor Android shell, which is always exactly one
+ * WebView instance, so it gets the plain single-tab manager there instead.
+ *
+ * `experimentalAutoDetectLongPolling`: Firestore's default realtime transport (WebChannel/gRPC
+ * streaming) is well documented to silently fail to establish inside embedded Android WebViews —
+ * the initial `getDocs()`/one-shot reads still work (plain HTTPS), but a live `onSnapshot()`
+ * listener never receives the "from server" update and quietly keeps serving whatever was already
+ * in the local cache, with no error surfaced (Firestore treats "can't reach the realtime backend"
+ * as an offline condition, not a failure) — indistinguishable from "genuinely zero results" to
+ * anyone watching the UI. This auto-detects whether streaming actually works and falls back to
+ * long-polling (plain repeated HTTPS requests) only when it doesn't; the initial probe adds a
+ * negligible delay and web behavior is unaffected when streaming already works fine there.
  */
 export const db = initializeFirestore(app, {
-  localCache: env.useEmulators ? memoryLocalCache() : persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  localCache: env.useEmulators
+    ? memoryLocalCache()
+    : persistentLocalCache({ tabManager: Capacitor.isNativePlatform() ? persistentSingleTabManager({}) : persistentMultipleTabManager() }),
+  experimentalAutoDetectLongPolling: true,
 });
 export const storage = getStorage(app);
 export const functions = getFunctions(app);

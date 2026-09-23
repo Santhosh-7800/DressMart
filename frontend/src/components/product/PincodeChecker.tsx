@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { pincodeService, type PincodeCheckResult } from '@/services/pincodeService';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface PincodeCheckerProps {
   onVerified?: (pincode: string) => void;
 }
 
 export function PincodeChecker({ onVerified }: PincodeCheckerProps) {
-  const [savedPincode, setSavedPincode] = useLocalStorage('dressmart:pincode', '400001');
+  const { identityId } = useAuth();
+  const [savedPincode, setSavedPincode] = useLocalStorage(`dressmart:pincode:${identityId}`, '400001');
   const [input, setInput] = useState(savedPincode);
   const [isChecking, setIsChecking] = useState(false);
   const [result, setResult] = useState<PincodeCheckResult | null>(null);

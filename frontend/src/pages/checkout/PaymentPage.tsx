@@ -138,7 +138,7 @@ export function PaymentPage() {
         amount: razorpayOrder.amount,
         currency: razorpayOrder.currency,
         order_id: razorpayOrder.razorpayOrderId,
-        name: 'DressMart',
+        name: 'DS Looks',
         description: `Order payment (${totalItems} items)`,
         prefill: { name: user?.full_name, email: user?.email, contact: user?.phone ?? undefined },
         theme: { color: '#c026d3' },

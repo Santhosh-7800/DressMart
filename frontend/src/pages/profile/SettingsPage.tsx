@@ -141,7 +141,7 @@ export function SettingsPage() {
             <p className="text-sm text-acc-text-secondary">
               {permission === 'denied'
                 ? 'Notifications are blocked for this site in your browser settings — allow them there, then try again.'
-                : 'Get notified about order updates, offers, and more — even when DressMart isn\'t open.'}
+                : 'Get notified about order updates, offers, and more — even when DS Looks isn\'t open.'}
             </p>
             <Button variant="outline" size="sm" onClick={enablePush} isLoading={isRegistering} className="shrink-0">
               Enable
@@ -155,7 +155,7 @@ export function SettingsPage() {
           <AlertTriangle size={17} />
           <h2 className="text-base font-bold">Danger Zone</h2>
         </div>
-        <p className="mb-4 text-sm text-acc-text-secondary">Permanently delete your DressMart account and all associated data.</p>
+        <p className="mb-4 text-sm text-acc-text-secondary">Permanently delete your DS Looks account and all associated data.</p>
         <Button variant="danger" onClick={() => setIsDeleteModalOpen(true)}>
           Delete Account
         </Button>
@@ -163,7 +163,7 @@ export function SettingsPage() {
 
       <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} title="Delete your account?">
         <p className="mb-4 text-sm text-primary-500">
-          This permanently deletes your DressMart login, saved addresses, wishlist, search history, and notifications. Your past orders are
+          This permanently deletes your DS Looks login, saved addresses, wishlist, search history, and notifications. Your past orders are
           kept as store records (required for returns, exchanges, and accounting) but are no longer linked to your name — this cannot be undone.
         </p>
         <div className="flex gap-3">

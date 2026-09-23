@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(async (input: SignUpInput) => {
     const profile = await authService.signUp(input);
-    toast.success(`Welcome to DressMart, ${profile.full_name.split(' ')[0]}!`);
+    toast.success(`Welcome to DS Looks, ${profile.full_name.split(' ')[0]}!`);
     return profile;
   }, []);
 

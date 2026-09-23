@@ -1,3 +1,9 @@
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+
+/** Same breakpoint AdminDashboardPage/StaffDashboardPage/ProfilePage already use to split their own
+ *  desktop vs mobile layouts — reused here so "desktop" means the same thing everywhere in the app. */
+const DESKTOP_QUERY = '(min-width: 768px)';
+
 /**
  * Branded boot splash — shown while CatalogHealthGate is waiting on the one-time catalog probe
  * and/or AuthContext's initial auth restore (see CatalogHealthGate.tsx, which owns the timing/exit
@@ -18,8 +24,38 @@
  * underneath). The transition lives on this component's own root rather than a wrapping element:
  * a `transform` on an ancestor of a `fixed` element repositions it relative to that ancestor instead
  * of the viewport, so scaling would visibly drift instead of just fading in place.
+ *
+ * On a desktop/laptop-width viewport (≥768px — same breakpoint the rest of the app already treats
+ * as "desktop"), a separate plain-white, logo-only presentation replaces the mobile navy hero+
+ * spinner one below. Native Android (the Capacitor shell) never reports a width anywhere near
+ * 768px, so this never fires there — the mobile splash is completely unchanged for the app. Both
+ * variants share the exact same mount/exit lifecycle from CatalogHealthGate; only the markup
+ * differs, so there's no parallel splash system or duplicated timing logic.
  */
 export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+
+  if (isDesktop) {
+    return (
+      <div
+        className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-300 ease-out ${
+          exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+        role="status"
+        aria-live="polite"
+        aria-label="Loading DS Looks"
+      >
+        <img
+          src="/images/splash/ds-looks-desktop-splash.png"
+          alt="DS Looks"
+          className="max-h-[45vh] max-w-[50vw] object-contain"
+          fetchPriority="high"
+          decoding="sync"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className={`fixed inset-0 z-[100] flex flex-col overflow-hidden bg-[#111827] transition-all duration-300 ease-out ${
@@ -27,12 +63,12 @@ export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
       }`}
       role="status"
       aria-live="polite"
-      aria-label="Loading DressMart"
+      aria-label="Loading DS Looks"
     >
       <div className="flex min-h-0 flex-1 items-center justify-center px-6 pt-safe">
         <img
           src="/images/splash/dressmart-splash-hero.webp"
-          alt="DressMart — Fashion for Men & Kids"
+          alt="DS Looks — Fashion for Men & Kids"
           className="h-auto max-h-full w-auto max-w-full object-contain"
           // Only image on screen at boot — decode it eagerly rather than deferring to an idle frame.
           fetchPriority="high"

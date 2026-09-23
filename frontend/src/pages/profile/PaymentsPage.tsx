@@ -24,7 +24,7 @@ const METHODS: { value: PaymentMethod; label: string; description: string; icon:
 ];
 
 /**
- * DressMart never vaults card/UPI details itself — Razorpay's own hosted checkout handles that —
+ * DS Looks never vaults card/UPI details itself — Razorpay's own hosted checkout handles that —
  * so this page has nothing of that kind to manage. What it DOES own: which method is pre-selected
  * the next time you check out (a plain local preference, same pattern as the delivery pincode —
  * see useLocalStorage — not a Firestore field) and a read-only summary of how past orders were
@@ -41,7 +41,7 @@ export function PaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <Seo title="Payment Methods" description="Manage your default payment method and view past payment activity on DressMart." />
+      <Seo title="Payment Methods" description="Manage your default payment method and view past payment activity on DS Looks." />
       <h1 className="hidden text-2xl font-bold md:block">Payment Methods</h1>
 
       <Card>
@@ -76,7 +76,7 @@ export function PaymentsPage() {
           <h2 className="text-base font-bold text-acc-text dark:text-white">Secure Payments</h2>
         </div>
         <p className="text-xs text-acc-text-secondary">
-          All online payments are processed securely through Razorpay. DressMart never stores your card, UPI, or banking details.
+          All online payments are processed securely through Razorpay. DS Looks never stores your card, UPI, or banking details.
         </p>
       </Card>
 

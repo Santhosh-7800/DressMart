@@ -59,7 +59,7 @@ async function ensureProfileDoc(fbUser: FirebaseUser, extra?: Partial<Pick<Profi
   const now = new Date().toISOString();
   const profile: Omit<Profile, 'id'> = {
     email: fbUser.email ?? '',
-    full_name: extra?.full_name ?? fbUser.displayName ?? 'DressMart User',
+    full_name: extra?.full_name ?? fbUser.displayName ?? 'DS Looks User',
     phone: extra?.phone ?? fbUser.phoneNumber ?? null,
     avatar_url: fbUser.photoURL ?? null,
     role: 'buyer',

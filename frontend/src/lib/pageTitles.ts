@@ -42,5 +42,5 @@ export function getMobilePageTitle(pathname: string): string | null {
   for (const [prefix, title] of PREFIX_TITLES) {
     if (pathname.startsWith(prefix)) return title;
   }
-  return 'DressMart';
+  return 'DS Looks';
 }

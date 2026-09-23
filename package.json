@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "DressMart - Premium online shopping for Men's & Kids' wear",
+  "description": "DS Looks - Premium online shopping for Men's & Kids' wear",
   "workspaces": [
     "frontend",
     "backend/functions"

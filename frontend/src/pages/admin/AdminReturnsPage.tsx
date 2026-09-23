@@ -25,7 +25,7 @@ export function AdminReturnsPage() {
 
   if (isLoading) {
     return (
-      <div className="container-app py-8 space-y-3">
+      <div className="py-8 space-y-3">
         <Skeleton className="h-8 w-1/3" />
         <Skeleton className="h-32 w-full" />
       </div>
@@ -33,7 +33,7 @@ export function AdminReturnsPage() {
   }
 
   return (
-    <div className="container-app py-8">
+    <div className="py-8">
       <Seo title="Seller Returns" />
       <h1 className="mb-4 text-2xl font-bold">Return Requests</h1>
 

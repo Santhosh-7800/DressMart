@@ -199,7 +199,9 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-acc-bg dark:bg-surface-dark md:h-screen md:overflow-hidden">
-      <div className="mx-auto flex w-full max-w-[1200px] gap-6 px-4 sm:px-6 lg:px-8 md:h-screen">
+      {/* No max-width here deliberately — this shell must fill the entire desktop viewport
+          (1366px up through 2560px+), not just center a fixed-width dashboard inside it. */}
+      <div className="flex w-full gap-6 px-4 sm:px-6 lg:px-8 md:h-screen">
         {/* Desktop: full labeled sidebar, 260px. The outer shell above is height-locked to the
             viewport on md+ (md:h-screen md:overflow-hidden) and this aside stretches to match it
             (flex's default align-items:stretch), then scrolls independently via its own

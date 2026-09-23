@@ -43,7 +43,7 @@ const TRUST_BADGES = [
 ];
 
 export function Footer() {
-  // The homepage has its own richer "Why Shop DressMart" version of these same four points right
+  // The homepage has its own richer "Why Shop DS Looks" version of these same four points right
   // above the footer — repeating them again immediately below as a plain text strip read as an
   // obvious duplicate, so this row is skipped there specifically. Every other page still gets it.
   const { pathname } = useLocation();
@@ -68,7 +68,7 @@ export function Footer() {
       <div className="container-app grid grid-cols-2 gap-8 py-12 md:grid-cols-5">
         <div className="col-span-2">
           <span className="text-xl font-bold text-white">
-            Dress<span className="text-accent">Mart</span>
+            DS <span className="text-accent">Looks</span>
           </span>
           <p className="mt-3 max-w-xs text-sm text-primary-300">
             Premium online shopping for Men's and Kids' wear — curated styles, honest pricing, fast delivery.
@@ -99,7 +99,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-primary-700 py-4">
-        <p className="container-app text-center text-xs text-primary-400">© {new Date().getFullYear()} DressMart. All rights reserved.</p>
+        <p className="container-app text-center text-xs text-primary-400">© {new Date().getFullYear()} DS Looks. All rights reserved.</p>
       </div>
     </footer>
   );

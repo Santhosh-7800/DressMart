@@ -75,7 +75,7 @@ export function CatalogHealthGate({ children }: { children: ReactNode }) {
               ? isEmulator
                 ? 'The local catalog looks empty — this usually means the Firebase emulator was restarted. Run `npm run emulators` if it isn\'t running, then retry (it auto-seeds on the next `npm run dev`).'
                 : "We couldn't find any products just yet. Please check back soon."
-              : 'We couldn\'t reach the DressMart servers. Check your connection and try again.'}
+              : 'We couldn\'t reach the DS Looks servers. Check your connection and try again.'}
           </p>
         </div>
         <div className="flex gap-3">

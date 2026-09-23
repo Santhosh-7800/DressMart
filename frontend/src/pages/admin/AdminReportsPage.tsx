@@ -77,7 +77,7 @@ export function AdminReportsPage() {
 
   const buildExportInput = (): ReportExportInput => ({
     filenamePrefix: 'dressmart-revenue-report',
-    reportTitle: 'DressMart Revenue Report',
+    reportTitle: 'DS Looks Revenue Report',
     summary: [
       { label: 'Date Range', value: `${fromDate} to ${toDate}` },
       { label: 'Total Revenue (paid)', value: formatCurrency(totalRevenue) },

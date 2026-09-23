@@ -45,8 +45,8 @@ export function AdminMobileHome() {
     enabled: Boolean(sellerId),
   });
   const platformQuery = useQuery({
-    queryKey: queryKeys.admin.platformOverview,
-    queryFn: () => adminStatsService.getPlatformOverview(),
+    queryKey: [...queryKeys.admin.platformOverview, sellerId],
+    queryFn: () => adminStatsService.getPlatformOverview(sellerId),
     enabled: isHeadSeller,
   });
   const { orders: recentOrders, isLoading: ordersLoading } = useRecentOrdersLive(sellerId, isHeadSeller);

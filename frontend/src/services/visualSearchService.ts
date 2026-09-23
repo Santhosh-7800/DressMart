@@ -90,7 +90,7 @@ async function compressToBase64(file: File): Promise<{ base64: string; mimeType:
   return { base64: dataUrl.split(',')[1] ?? '', mimeType: 'image/jpeg' };
 }
 
-/** Maps the AI's raw, un-normalized guesses onto DressMart's actual catalog vocabulary (colors) and
+/** Maps the AI's raw, un-normalized guesses onto DS Looks's actual catalog vocabulary (colors) and
  *  Title Case (garment type) — see matchToKnownColor's docstring for why colors specifically go
  *  through the same table the filter UI already uses, instead of a second color list. */
 function normalizeAttributes(raw: RawClothingAttributes): DetectedClothingAttributes {
@@ -112,7 +112,7 @@ export const visualSearchService = {
   /**
    * Compresses the image client-side, sends it to the analyzeClothingImage Cloud Function (the
    * only place the Gemini API key is used — see backend/functions/README.md), and normalizes the
-   * result onto DressMart's own color/category vocabulary. The image itself is never uploaded to
+   * result onto DS Looks's own color/category vocabulary. The image itself is never uploaded to
    * Storage or persisted anywhere; it exists only as this one request's payload. Also returns the
    * same compressed image as a `data:` URL — the smallest artifact that can render the "uploaded
    * image" preview on the visual search results page without keeping the (often much larger)

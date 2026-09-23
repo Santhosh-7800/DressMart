@@ -54,7 +54,7 @@ export function SignupPage() {
     <div>
       <Seo title="Sign Up" />
       <h1 className="text-2xl font-bold">Create your account</h1>
-      <p className="mt-1 text-sm text-primary-400">Join DressMart for a premium shopping experience</p>
+      <p className="mt-1 text-sm text-primary-400">Join DS Looks for a premium shopping experience</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
         <Input label="Full Name" placeholder="John Doe" leftIcon={<User size={16} />} error={errors.fullName?.message} {...register('fullName')} />

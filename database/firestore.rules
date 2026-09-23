@@ -17,9 +17,11 @@ rules_version = '2';
 //   simple enough to allow as direct Admin-only Firestore writes.
 //
 // NOTE: this is a solid starting point, not a substitute for a security review before going to
-// production — in particular, order/coupon totals here are trusted from the client on write;
-// harden by moving order creation entirely into the placeOrder/verifyAndPlaceOrder Cloud Functions
-// (which can run with the Admin SDK and bypass these rules) once that's wired up.
+// production. Order creation is now closed to direct client writes (see orders/{orderId}'s
+// `allow create: if false` below) — it goes exclusively through the placeOrder/verifyAndPlaceOrder
+// Cloud Functions, which run with the Admin SDK (bypassing these rules) and recompute price/stock
+// server-side. Coupon *usage counters* (coupon_usages) are similarly Cloud-Function-only; a coupon
+// document's own discount_value/usage_limit fields are admin-write-only (see coupons/{couponId}).
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
@@ -194,7 +196,15 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow read: if isSignedIn() && (resource.data.buyer_id == uid() || isAdmin() ||
         (isStaff() && resource.data.seller_id == staffSellerId()));
-      allow create: if isSignedIn() && request.resource.data.buyer_id == uid();
+      // Security audit (2026-09): closed. The old rule here only checked `buyer_id == uid()`, with
+      // no validation at all on `total`/`payment_status`/`status`/`items` — a client could directly
+      // setDoc() a fully-priced, pre-marked-paid order via the Firestore SDK, completely bypassing
+      // Razorpay verification and price/stock computation. Order creation is now exclusively
+      // Cloud-Function-driven (placeCodOrder.ts / verifyAndPlaceOrder.ts, both of which recompute
+      // price/stock server-side from Firestore and run via the Admin SDK, which bypasses these rules
+      // entirely) — confirmed via a repo-wide grep that no frontend code path ever calls addDoc/
+      // setDoc on this collection. A direct client create is never legitimate, so it's simply denied.
+      allow create: if false;
       // Buyers may only move their own order to 'cancelled', and only from a status the app itself
       // treats as cancellable (mirrors cancelOrder.ts's CANCELLABLE_STATUSES — the real cancel path
       // goes through that Cloud Function anyway, which re-checks this independently; this is the

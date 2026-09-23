@@ -9,7 +9,7 @@ export type SortOption =
   | 'discount';
 
 /** Normalized clothing attributes from visual search's AI image analysis (see
- *  services/visualSearchService.ts) — already mapped onto DressMart's actual catalog color/garment
+ *  services/visualSearchService.ts) — already mapped onto DS Looks's actual catalog color/garment
  *  vocabulary by the time this reaches ProductFilters. `style` corresponds to
  *  `product.specifications.occasion` (Formal/Casual/Party/Everyday/Sports/Ethnic), the closest
  *  existing schema field to "style". */

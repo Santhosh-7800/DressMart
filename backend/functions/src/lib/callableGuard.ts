@@ -20,7 +20,25 @@ export function runCallable<T>(friendlyMessage: string, handler: () => Promise<T
     // Logs the message/stack only, not the raw error object — some upstream SDKs (Razorpay, Admin
     // SDK) can embed request payloads in an error's own properties, which shouldn't end up in
     // Cloud Logging unredacted just because an unexpected exception was thrown.
-    logger.error('[callable] unexpected error', { message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
+    // Interpolated directly into the log's own message string (not passed as a separate structured
+    // field) — the Functions emulator's console renderer was observed dropping extra object-arg
+    // fields entirely, printing only this call site's own synthesized stack and hiding the actual
+    // underlying error, which made every real failure here undiagnosable from `npm run emulators`
+    // output alone.
+    // Not every thrower here is an Error instance — the razorpay SDK, notably, rejects with a
+    // plain object (e.g. `{ statusCode, error: { code, description } }`), which `String()` would
+    // flatten to the useless "[object Object]" instead of its actual JSON content.
+    const detail =
+      error instanceof Error
+        ? `${error.message}\n${error.stack}`
+        : (() => {
+            try {
+              return JSON.stringify(error);
+            } catch {
+              return String(error);
+            }
+          })();
+    logger.error(`[callable] unexpected error: ${detail}`);
     throw new HttpsError('internal', friendlyMessage);
   });
 }

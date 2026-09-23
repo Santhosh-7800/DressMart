@@ -1,6 +1,6 @@
-# DressMart Cloud Functions
+# DS Looks Cloud Functions
 
-Firebase Cloud Functions (2nd-gen, `firebase-functions/v2`) backing the DressMart Firestore
+Firebase Cloud Functions (2nd-gen, `firebase-functions/v2`) backing the DS Looks Firestore
 store: order placement (COD + Razorpay), order cancellation, and
 notification fan-out (in-app doc + FCM push). Runs on the Admin SDK, so it bypasses
 `firestore.rules` entirely — see the repo-root `firestore.rules` for what plain client writes are
@@ -23,6 +23,10 @@ Read via `firebase-functions/params` (see `src/lib/config.ts`):
 | `RAZORPAY_KEY_ID` | Not secret — echoed back to the client to init Razorpay Checkout | Public key id |
 | `RAZORPAY_KEY_SECRET` | Secret | Used to create orders server-side and verify payment signatures |
 | `GEMINI_API_KEY` | Secret | Used by `analyzeClothingImage` (visual search) to call the Gemini vision API |
+| `EMAIL_HOST` | Not secret (default: `smtp.gmail.com`) | SMTP host for `onUserLogin`'s new-sign-in email |
+| `EMAIL_PORT` | Not secret (default: `465`) | SMTP port |
+| `EMAIL_USER` | Not secret — a mailbox address | SMTP username / `From` address |
+| `EMAIL_PASS` | Secret | SMTP password (a Gmail App Password if using Gmail's SMTP relay) |
 
 **Local emulator:** copy `.env.example` to `.env` (git-ignored) inside `backend/functions/` and
 fill in your Razorpay **test** keys and a Gemini API key (free at
@@ -39,6 +43,7 @@ cp backend/functions/.env.example backend/functions/.env
 # One-time, or whenever a secret rotates:
 firebase --config database/firebase.json functions:secrets:set RAZORPAY_KEY_SECRET
 firebase --config database/firebase.json functions:secrets:set GEMINI_API_KEY
+firebase --config database/firebase.json functions:secrets:set EMAIL_PASS
 
 # RAZORPAY_KEY_ID isn't sensitive; set it as a plain deployed param via a project-scoped .env file,
 # e.g. backend/functions/.env.<project-id> (also git-ignored), or export it as a build-time env var:
@@ -77,7 +82,7 @@ before every deploy, so a manual `npm run build` isn't required before `firebase
 ## Callables
 
 All callables require `request.auth` to be set (throw `unauthenticated` otherwise), **except**
-`analyzeClothingImage`, which is guest-usable — same as DressMart's existing text search, where
+`analyzeClothingImage`, which is guest-usable — same as DS Looks's existing text search, where
 only *recording* search history (done client-side) requires sign-in, not the act of searching.
 
 ### `analyzeClothingImage`
@@ -98,7 +103,7 @@ returns: {
 Visual search's AI step. Sends the image to Gemini (`gemini-2.0-flash`) with a strict JSON response
 schema and asks it to identify the single primary garment (ignoring background/other people).
 Returns attributes **as the AI phrased them** (e.g. `"navy"`, not `"Navy Blue"`) — normalizing
-those onto DressMart's actual catalog vocabulary and ranking/searching products happens client-side
+those onto DS Looks's actual catalog vocabulary and ranking/searching products happens client-side
 in `frontend/src/services/visualSearchService.ts`, which already owns that catalog knowledge; this
 callable stays a thin, reusable "photo → clothing attributes" boundary with no product-schema
 knowledge of its own. Never persists the uploaded image anywhere (not to Storage, not to Firestore)
@@ -173,6 +178,7 @@ deliberately ignores the `cancelled` transition — see inline comment).
 | `onReturnStatusChange` | `returns/{returnId}` updated, `status` changed | Notifies the buyer (`return`), mirrors the new status onto the matching `order.items[].return_status`. |
 | `onExchangeStatusChange` | `exchanges/{exchangeId}` updated, `status` changed | Notifies the buyer (`exchange`), mirrors the new status onto the matching `order.items[].exchange_status`. |
 | `onNotificationCreated` | `notifications/{id}` created | Sends an FCM push to `users/{user_id}.fcm_tokens` via `sendEachForMulticast`; prunes tokens that come back `registration-token-not-registered`. Never throws — logs and swallows push failures. |
+| `onUserLogin` | `users/{uid}` updated, `last_login_at` changed | Emails the user's own address a "new sign-in to your account" notice. Fires on every client sign-in (email/password, Google) since all of them stamp `last_login_at` — see `touchLastLogin()` in `frontend/src/services/authService.ts`. Never throws — logs and swallows email failures. |
 
 ## Known gaps / TODOs
 

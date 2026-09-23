@@ -28,14 +28,14 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// Handles pushes that arrive while no DressMart tab has focus. Foreground pushes (a tab is open and
+// Handles pushes that arrive while no DS Looks tab has focus. Foreground pushes (a tab is open and
 // focused) are received in-app instead via onMessage, not here — see useFcmToken's caller for that
 // wiring if/when an in-app toast-on-foreground-push is added.
 messaging.onBackgroundMessage((payload) => {
   const { title, body, icon } = payload.notification || {};
-  self.registration.showNotification(title || 'DressMart', {
+  self.registration.showNotification(title || 'DS Looks', {
     body: body || '',
-    icon: icon || '/favicon.svg',
+    icon: icon || '/favicon.png',
     data: payload.data || {},
   });
 });

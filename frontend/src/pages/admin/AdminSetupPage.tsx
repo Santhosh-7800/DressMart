@@ -91,11 +91,11 @@ export function AdminSetupPage() {
     <div>
       <Seo title="Create Head Seller" />
       <h1 className="text-2xl font-bold">Create Head Seller</h1>
-      <p className="mt-1 text-sm text-primary-400">Set up the one Head Seller account for this DressMart store — this only appears once.</p>
+      <p className="mt-1 text-sm text-primary-400">Set up the one Head Seller account for this DS Looks store — this only appears once.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
         <Input label="Owner Name" placeholder="Jane Doe" leftIcon={<User size={16} />} error={errors.ownerName?.message} {...register('ownerName')} />
-        <Input label="Store Name" placeholder="DressMart HQ" leftIcon={<Store size={16} />} error={errors.storeName?.message} {...register('storeName')} />
+        <Input label="Store Name" placeholder="DS Looks HQ" leftIcon={<Store size={16} />} error={errors.storeName?.message} {...register('storeName')} />
         <Input label="Email Address" type="email" placeholder="owner@example.com" leftIcon={<Mail size={16} />} error={errors.email?.message} {...register('email')} />
         <Input label="Phone Number" placeholder="9876543210" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register('phone')} />
         <PasswordInput label="Password" placeholder="••••••••" leftIcon={<Lock size={16} />} error={errors.password?.message} {...register('password')} />

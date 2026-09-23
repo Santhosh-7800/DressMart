@@ -18,10 +18,10 @@ interface DeliveryDropdownProps {
  * pincode checker is kept as a fallback for guests and for anyone with no saved addresses yet.
  */
 export function DeliveryDropdown({ onClose }: DeliveryDropdownProps) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, identityId } = useAuth();
   const { addresses, isLoading } = useAddresses();
-  const [, setPincode] = useLocalStorage('dressmart:pincode', '400001');
-  const [selectedAddressId, setSelectedAddressId] = useLocalStorage('dressmart:selected-address-id', '');
+  const [, setPincode] = useLocalStorage(`dressmart:pincode:${identityId}`, '400001');
+  const [selectedAddressId, setSelectedAddressId] = useLocalStorage(`dressmart:selected-address-id:${identityId}`, '');
 
   const hasAddresses = isAuthenticated && addresses.length > 0;
 

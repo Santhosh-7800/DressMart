@@ -12,7 +12,7 @@ const DESKTOP_QUERY = '(min-width: 768px)';
  * The hero image is a pre-cropped WebP (logo + wordmark + tagline + the two-boys photo only — the
  * source design's static "Loading your style..." + progress bar footer was cropped OUT, since that
  * part is recreated below as a real, live-animated indicator instead of a frozen graphic). See
- * frontend/src/assets/splash-source/ for the original full mockup this was cropped from.
+ * design-assets/splash/ for the original full mockup this was cropped from.
  *
  * Deliberately `object-contain`-style (scale to fit, never crop) rather than a `cover` full-bleed
  * background: on unusual aspect ratios (very short/wide devices, tablets) a `cover` crop risks

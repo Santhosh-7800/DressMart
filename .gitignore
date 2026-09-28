@@ -44,3 +44,6 @@ key.properties
 *serviceAccount*.json
 *service-account*.json
 *-adminsdk-*.json
+
+# ad-hoc screenshots
+/scratch_*.png

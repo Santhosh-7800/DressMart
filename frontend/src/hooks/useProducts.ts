@@ -179,10 +179,6 @@ export function useFlashSales() {
   return useQuery({ queryKey: ['products', 'flash-sales'], queryFn: () => productService.getFlashSales(), refetchInterval: 30_000 });
 }
 
-export function useTrendingProducts() {
-  return useQuery({ queryKey: ['products', 'trending'], queryFn: () => productService.getTrending() });
-}
-
 export function useNewArrivals() {
   return useQuery({ queryKey: ['products', 'new-arrivals'], queryFn: () => productService.getNewArrivals() });
 }
@@ -193,8 +189,4 @@ export function useTopRated() {
 
 export function useBestSellers() {
   return useQuery({ queryKey: ['products', 'best-sellers'], queryFn: () => productService.getBestSellers() });
-}
-
-export function useFeaturedCollections() {
-  return useQuery({ queryKey: ['products', 'featured-collections'], queryFn: () => productService.getFeaturedCollections() });
 }

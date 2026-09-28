@@ -69,8 +69,3 @@ export function findRelatedCategorySlugs(garmentType: string, categories: Catego
   const related = categories.filter((c) => fieldRelates(c.name, garmentType)).map((c) => c.slug);
   return related.length > 0 ? related : categories.map((c) => c.slug);
 }
-
-/** Below this, results are "loosely related at best" — the results page uses it to decide whether
- *  to show the "no exact match, here's what's close" messaging instead of presenting them as
- *  confident matches. */
-export const LOW_CONFIDENCE_SCORE_THRESHOLD = 30;

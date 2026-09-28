@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { orderService, type AdvanceStatusInput } from '@/services/orderService';
 import { staffService } from '@/services/staffService';
@@ -77,15 +77,6 @@ export function useOrderGroup(groupId: string | undefined) {
   }, [groupId, user?.id]);
 
   return { data: orders, isLoading };
-}
-
-export function useOrdersByNumber(orderNumber: string | undefined) {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ['orders', 'number', orderNumber, user?.id],
-    queryFn: () => orderService.listByOrderNumber(user!.id, orderNumber as string),
-    enabled: Boolean(orderNumber && user),
-  });
 }
 
 export function useCancelOrder() {

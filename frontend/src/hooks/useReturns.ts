@@ -10,31 +10,6 @@ import { effectiveSellerId, isAdminRole, isStaffRole } from '@/lib/roles';
 import { RETURN_STATUS_LABELS } from '@/lib/returnStatus';
 import type { Order, ReturnRequest, ReturnStatus } from '@/types';
 
-/** Buyer's own return requests — realtime, updates live as a seller approves/rejects/advances them. */
-export function useReturns() {
-  const { user } = useAuth();
-  const [returns, setReturns] = useState<ReturnRequest[] | undefined>(undefined);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) {
-      setReturns(undefined);
-      return;
-    }
-    setIsLoading(true);
-    const unsubscribe = returnService.subscribeForBuyer(user.id, (data) => {
-      setReturns(data);
-      setIsLoading(false);
-    });
-    return unsubscribe;
-    // user?.id only, intentionally — see useCart.ts's identical note (AuthContext's user reference
-    // changes on every profile field edit; only an actual identity change should resubscribe).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
-
-  return { data: returns, isLoading };
-}
-
 /** Seller / Head Seller's own return requests (or, for Head Seller, every request platform-wide). Realtime. */
 export function useSellerReturns() {
   const { user } = useAuth();

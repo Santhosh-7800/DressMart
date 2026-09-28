@@ -10,31 +10,6 @@ import { isAdminRole, isStaffRole } from '@/lib/roles';
 import { EXCHANGE_STATUS_LABELS } from '@/lib/exchangeStatus';
 import type { ExchangeRequest, ExchangeStatus } from '@/types';
 
-/** Buyer's own exchange requests — realtime, updates live as a seller approves/rejects/advances them. */
-export function useExchanges() {
-  const { user } = useAuth();
-  const [exchanges, setExchanges] = useState<ExchangeRequest[] | undefined>(undefined);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) {
-      setExchanges(undefined);
-      return;
-    }
-    setIsLoading(true);
-    const unsubscribe = exchangeService.subscribeForBuyer(user.id, (data) => {
-      setExchanges(data);
-      setIsLoading(false);
-    });
-    return unsubscribe;
-    // user?.id only, intentionally — see useCart.ts's identical note (AuthContext's user reference
-    // changes on every profile field edit; only an actual identity change should resubscribe).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
-
-  return { data: exchanges, isLoading };
-}
-
 /** Seller / Head Seller's own exchange requests (or, for Head Seller, every request platform-wide). Realtime. */
 export function useSellerExchanges() {
   const { user } = useAuth();

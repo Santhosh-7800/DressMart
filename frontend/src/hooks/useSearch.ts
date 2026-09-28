@@ -62,7 +62,7 @@ export function useSearch() {
     enabled: isQueryActive,
   });
 
-  // Reuses the same cache keys as useCategories/useFeaturedBrands/useTrendingProducts, so no
+  // Reuses the same cache keys as useCategories/useFeaturedBrands, so no
   // duplicate network calls if those hooks are already mounted elsewhere on the page.
   const categoriesQuery = useQuery({ queryKey: queryKeys.categories.all, queryFn: () => categoryService.list() });
   const brandsQuery = useQuery({ queryKey: queryKeys.brands.all, queryFn: () => brandService.list() });

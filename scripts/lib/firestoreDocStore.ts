@@ -110,6 +110,41 @@ async function restSet(collection: string, docId: string, data: Record<string, u
   if (!res.ok) throw new Error(`REST write failed for ${collection}/${docId}: ${res.status} ${await res.text()}`);
 }
 
+async function restDelete(collection: string, docId: string): Promise<void> {
+  const res = await fetchWithRetry(docUrl(collection, docId), {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer owner' },
+  });
+  if (res.status === 404) return;
+  if (!res.ok) throw new Error(`REST delete failed for ${collection}/${docId}: ${res.status} ${await res.text()}`);
+}
+
+async function restQueryDocIdsByField(collection: string, field: string, value: string): Promise<string[]> {
+  const queryUrl = `http://${EMULATOR_HOST}/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery`;
+  const res = await fetchWithRetry(queryUrl, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: collection }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: field },
+            op: 'EQUAL',
+            value: { stringValue: value },
+          },
+        },
+        select: { fields: [] },
+      },
+    }),
+  });
+  if (!res.ok) throw new Error(`REST query failed for ${collection} (${field}==${value}): ${res.status} ${await res.text()}`);
+  const rows = (await res.json()) as { document?: { name?: string } }[];
+  return rows
+    .map((r) => r.document?.name?.split('/').pop())
+    .filter((id): id is string => Boolean(id));
+}
+
 /** Reads a document. Returns `null` if it doesn't exist yet (a fresh insert, not an update). */
 export async function docGet(collection: string, docId: string): Promise<Record<string, unknown> | null> {
   if (EMULATOR_HOST) return restGet(collection, docId);
@@ -121,4 +156,17 @@ export async function docGet(collection: string, docId: string): Promise<Record<
 export async function docSet(collection: string, docId: string, data: Record<string, unknown>): Promise<void> {
   if (EMULATOR_HOST) return restSet(collection, docId, data);
   await adminDb.collection(collection).doc(docId).set(data, { merge: true });
+}
+
+/** Deletes a document if it exists. */
+export async function docDelete(collection: string, docId: string): Promise<void> {
+  if (EMULATOR_HOST) return restDelete(collection, docId);
+  await adminDb.collection(collection).doc(docId).delete();
+}
+
+/** Returns all document IDs in `collection` where `field === value`. */
+export async function queryDocIdsByField(collection: string, field: string, value: string): Promise<string[]> {
+  if (EMULATOR_HOST) return restQueryDocIdsByField(collection, field, value);
+  const snap = await adminDb.collection(collection).where(field, '==', value).select().get();
+  return snap.docs.map((d) => d.id);
 }

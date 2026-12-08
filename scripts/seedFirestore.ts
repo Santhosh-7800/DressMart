@@ -53,18 +53,15 @@ const CLAIMED_CODES_BY_FOLDER = new Map<string, Set<string>>();
   set.add(item.sku);
   CLAIMED_CODES_BY_FOLDER.set(item.folderKey, set);
 });
-// scripts/seedCuratedFormalShirts.ts sources its FS031-073 batch from REAL_PRODUCT_PHOTOGRAPHY
-// directly (not a plain data-table module like the others), so its claimed codes are derived here
-// the same way that script itself resolves them: any code in the FS031-073 range referenced by a
-// 'formal-shirts' entry.
-const FORMAL_SHIRTS_CURATED_RANGE = /^FS0(3[1-9]|[4-6]\d|7[0-3])$/;
+// scripts/seedCuratedFormalShirts.ts sources its curated Formal Shirts batch from
+// REAL_PRODUCT_PHOTOGRAPHY directly, so every 'formal-shirts' code listed there is claimed here
+// and excluded from the generic filler seeder.
 Object.values(REAL_PRODUCT_PHOTOGRAPHY).forEach((entry) => {
   if (entry.categorySlug !== 'formal-shirts') return;
   const set = CLAIMED_CODES_BY_FOLDER.get('formal-shirts') ?? new Set<string>();
   entry.photoSetsByColorIndex
     .flat()
     .map((file) => file.split('-')[0])
-    .filter((code) => FORMAL_SHIRTS_CURATED_RANGE.test(code))
     .forEach((code) => set.add(code));
   CLAIMED_CODES_BY_FOLDER.set('formal-shirts', set);
 });

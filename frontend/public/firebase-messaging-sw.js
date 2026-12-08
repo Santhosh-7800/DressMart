@@ -18,12 +18,12 @@ importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: 'REPLACE_WITH_VITE_FIREBASE_API_KEY',
-  authDomain: 'REPLACE_WITH_VITE_FIREBASE_AUTH_DOMAIN',
-  projectId: 'REPLACE_WITH_VITE_FIREBASE_PROJECT_ID',
-  storageBucket: 'REPLACE_WITH_VITE_FIREBASE_STORAGE_BUCKET',
-  messagingSenderId: 'REPLACE_WITH_VITE_FIREBASE_MESSAGING_SENDER_ID',
-  appId: 'REPLACE_WITH_VITE_FIREBASE_APP_ID',
+  apiKey: 'AIzaSyA_nbin_xjp_p-qRDAzF-axKbZdILUS10Y',
+  authDomain: 'ds-looks.firebaseapp.com',
+  projectId: 'ds-looks',
+  storageBucket: 'ds-looks.firebasestorage.app',
+  messagingSenderId: '655003020689',
+  appId: '1:655003020689:web:965d0ff420bbe630b9fe30',
 });
 
 const messaging = firebase.messaging();

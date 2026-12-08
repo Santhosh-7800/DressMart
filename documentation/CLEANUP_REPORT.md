@@ -81,3 +81,16 @@ reports, etc.) that would appear "unreferenced" to a naive heuristic while actua
 in-progress work — flagging them risks exactly the kind of accidental feature deletion this audit was
 asked to avoid. If a deeper dead-code sweep is wanted, it should be run as its own explicitly-scoped
 follow-up so each finding can be checked against dynamic imports/lazy routes individually.
+
+
+## PASS 2 (2026-09-28)
+
+| Item | Action |
+|---|---|
+| `frontend/src/components/orders/ExchangeCard.tsx`, `ReturnCard.tsx` | Deleted — never imported anywhere. |
+| `useExchanges`, `useReturns` (buyer-side hooks), `pickupStatusLabel`, `refundStatusLabel` | Deleted — only consumer was the two cards above. |
+| `useTrendingProducts`, `useFeaturedCollections`, `useOrdersByNumber`, `generateOrderNumber`, `generateReferralCode`, `LOW_CONFIDENCE_SCORE_THRESHOLD` | Deleted — zero references (checked with knip + git grep across frontend, scripts and backend). |
+| `frontend/src/assets/banner-source/`, `frontend/src/assets/splash-source/`, `frontend/public/icons/ICON.png` | Moved to `design-assets/{banners,splash,app-icon.png}` — design sources, not runtime assets. |
+| `scratch_screen*.png` (11), `firestore-debug.log`, `frontend/*.tsbuildinfo` | Deleted — untracked scratch/generated files. `/scratch_*.png` added to `.gitignore`. |
+
+Left in place on purpose: unused service-layer functions (`couponService.deleteCoupon`, `incrementCouponUsage`, `exchangeService/returnService.subscribeForBuyer`) — they are part of the data API and cheap to keep; files knip flags that are actually used by `scripts/` (`productImages.ts`, `productImageManifest.ts`, `seededRandom.ts`); root `firebase.json` + `.firebaserc` (used by a plain `firebase deploy` from the root, while `database/firebase.json` adds the emulator config).

@@ -57,7 +57,7 @@ export interface CategoryDef {
 
 /** Men's & Kids' fashion only — see documentation/README.md's catalog scope. */
 export const MEN_CATEGORY_DEFS: CategoryDef[] = [
-  { name: 'Formal Shirts', slug: 'formal-shirts', gender: 'men', productCount: 200, sizeSet: 'apparel', garmentType: 'shirt' },
+  { name: 'Formal Shirts', slug: 'formal-shirts', gender: 'men', productCount: 10, sizeSet: 'apparel', garmentType: 'shirt' },
   { name: 'Casual Shirts', slug: 'casual-shirts', gender: 'men', productCount: 150, sizeSet: 'apparel', garmentType: 'shirt' },
   { name: 'Printed Shirts', slug: 'printed-shirts', gender: 'men', productCount: 40, sizeSet: 'apparel', garmentType: 'shirt' },
   { name: 'Solid Shirts', slug: 'solid-shirts', gender: 'men', productCount: 40, sizeSet: 'apparel', garmentType: 'shirt' },

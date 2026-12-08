@@ -1,7 +1,7 @@
 /**
  * Reusable "never show an empty catalog" guard — checks whether Firestore's `products` collection
  * has data and, if not, runs the full seed pipeline exactly once: scripts/seedFirestore.ts's
- * generic catalog, scripts/seedCuratedFormalShirts.ts's curated FS031-073 batch,
+ * generic catalog, scripts/seedCuratedFormalShirts.ts's curated Formal Shirts batch,
  * scripts/seedCuratedShirtsTshirts.ts's curated Shirts/T-Shirts batch,
  * scripts/seedCuratedApparel.ts's curated Bottom Wear/Outerwear/Ethnic Wear/Innerwear/Belts/Vests
  * batch, and scripts/seedCuratedKids.ts's curated Kids batch (T-Shirts, Shorts, Hoodies, Shirts,

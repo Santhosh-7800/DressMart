@@ -1,25 +1,22 @@
 /**
  * Seeds/updates exactly the hand-verified Formal Shirt products from
- * src/lib/productImages.ts's REAL_PRODUCT_PHOTOGRAPHY map (currently the FS031–FS073 batch, 43
- * products) — every entry there is already validated (see the run log this script prints) to map
- * to exactly one product, one color, and a dedicated image set never reused by another product.
+ * src/lib/productImages.ts's REAL_PRODUCT_PHOTOGRAPHY map (currently the 10 on-disk sets:
+ * FS001, FS002, FS003, FS004, FS007, FS008, FS009, FS010, FS011, FS014) and removes any
+ * stale `cat-formal-shirts` products/inventory docs that no longer exist on disk.
  *
- * This is intentionally SEPARATE from scripts/seedFirestore.ts's generic random catalog: it only
- * ever writes the specific, deterministic doc ids derived from each entry's product code (e.g.
- * `curated-formal-fs031`), so re-running it UPDATES those same docs instead of creating duplicates,
- * and it never touches any other product already in the catalog.
- *
- * Usage (same as seedFirestore.ts):
+ * Usage:
  *   firebase emulators:start                                   (one terminal)
  *   FIRESTORE_EMULATOR_HOST=localhost:8081 npx tsx scripts/seedCuratedFormalShirts.ts   (another)
  */
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
-import { BRAND_DEFS, FITS, PATTERNS, OCCASIONS, MATERIALS, SIZE_SETS } from '../frontend/src/data/catalogSource';
-import { SeededRng, hashStringToSeed } from '../frontend/src/lib/seededRandom';
-import { slugify, calculateDiscount } from '../frontend/src/lib/utils';
-import { REAL_PRODUCT_PHOTOGRAPHY, resolveProductImagePath } from '../frontend/src/lib/productImages';
-import { db, sellerFor, PRICE_BANDS, washCareFor } from './seedFirestore';
+import { BRAND_DEFS, FITS, PATTERNS, OCCASIONS, MATERIALS, SIZE_SETS } from '../frontend/src/data/catalogSource.js';
+import { PRODUCT_IMAGE_MANIFEST } from '../frontend/src/data/productImageManifest.js';
+import { SeededRng, hashStringToSeed } from '../frontend/src/lib/seededRandom.js';
+import { slugify, calculateDiscount } from '../frontend/src/lib/utils.js';
+import { REAL_PRODUCT_PHOTOGRAPHY, resolveProductImagePath } from '../frontend/src/lib/productImages.js';
+import { sellerFor, PRICE_BANDS, washCareFor } from './seedFirestore.js';
+import { docDelete, docGet, docSet, queryDocIdsByField } from './lib/firestoreDocStore.js';
 
 // Old-style brand-slug prefixes as they appear inside these entries' keys -> the CURRENT brand slug
 // in src/data/catalogSource.ts (three brands were renamed slightly when the catalog was rebuilt for
@@ -80,23 +77,17 @@ interface CuratedProduct {
   images: string[];
 }
 
-function buildCuratedProducts(): { products: CuratedProduct[]; skipped: { entryKey: string; reason: string }[] } {
+function buildCuratedProducts(): { products: CuratedProduct[]; skipped: { entryKey: string; reason: string }[]; missingFromDisk: string[] } {
   const products: CuratedProduct[] = [];
   const skipped: { entryKey: string; reason: string }[] = [];
-
-  const inScope = (code: string) => /^FS0(3[1-9]|[4-6]\d|7[0-3])$/.test(code);
+  const missingFromDisk: string[] = [];
+  const diskManifest = PRODUCT_IMAGE_MANIFEST.men?.[CATEGORY_SLUG] ?? {};
 
   for (const [entryKey, entry] of Object.entries(REAL_PRODUCT_PHOTOGRAPHY)) {
     if (entry.categorySlug !== CATEGORY_SLUG) continue;
 
-    // Does this entry reference any file in our target range at all? (Cheap pre-check so entries
-    // entirely outside FS031–FS073 — e.g. the original FS001/FS002 multi-color pairing — are
-    // silently out of scope for this run rather than flagged as a validation failure.)
-    const allCodesInEntry = entry.photoSetsByColorIndex.flat().map((f) => f.split('-')[0]);
-    if (!allCodesInEntry.some(inScope)) continue;
-
     if (entry.colors.length !== 1) {
-      skipped.push({ entryKey, reason: `Entry has ${entry.colors.length} colors — this script only handles single-color entries, but this entry references a file in the FS031-073 range. Needs manual review.` });
+      skipped.push({ entryKey, reason: `Entry has ${entry.colors.length} colors — expected single-color entry.` });
       continue;
     }
     const color = entry.colors[0];
@@ -106,7 +97,12 @@ function buildCuratedProducts(): { products: CuratedProduct[]; skipped: { entryK
       continue;
     }
     const code = files[0].split('-')[0];
-    if (!inScope(code)) continue; // in-range file existed elsewhere in the entry, but this color's own code doesn't — not ours
+    const diskFiles = diskManifest[code] ?? [];
+    for (const f of files) {
+      if (!diskFiles.includes(f)) {
+        missingFromDisk.push(`${code}/${f}`);
+      }
+    }
 
     const parsed = parseEntryKey(entryKey);
     if (!parsed) {
@@ -124,16 +120,16 @@ function buildCuratedProducts(): { products: CuratedProduct[]; skipped: { entryK
     });
   }
 
-  return { products, skipped };
+  return { products, skipped, missingFromDisk };
 }
 
 export async function main() {
-  console.log('DressMart — seeding curated Formal Shirt products (FS031–FS073)\n');
+  const { products, skipped, missingFromDisk } = buildCuratedProducts();
+  const diskCodes = Object.keys(PRODUCT_IMAGE_MANIFEST.men?.[CATEGORY_SLUG] ?? {});
 
-  const { products, skipped } = buildCuratedProducts();
+  console.log(`DS Looks — syncing curated Formal Shirt products (${products.length} sets: ${products.map((p) => p.code).join(', ')})\n`);
 
-  // --- Validation pass (mirrors the ad-hoc check already run manually, done again here so every
-  // seed run is self-verifying) ---
+  // --- Validation pass ---
   const allFiles = new Map<string, string>(); // file -> code, to catch cross-product reuse
   const duplicateImages: string[] = [];
   products.forEach((p) => {
@@ -144,35 +140,32 @@ export async function main() {
     });
   });
   const codesSeen = new Set(products.map((p) => p.code));
-  const missingCodes: string[] = [];
-  for (let n = 31; n <= 73; n++) {
-    const code = `FS0${n}`;
-    if (!codesSeen.has(code)) missingCodes.push(code);
-  }
+  const missingCodes = diskCodes.filter((code) => !codesSeen.has(code));
 
-  if (duplicateImages.length > 0 || missingCodes.length > 0 || skipped.length > 0) {
+  if (duplicateImages.length > 0 || missingCodes.length > 0 || missingFromDisk.length > 0 || skipped.length > 0) {
     console.error('✖ Validation failed — refusing to write anything until these are resolved:\n');
     duplicateImages.forEach((d) => console.error(`  ✗ DUPLICATE IMAGE: ${d}`));
-    missingCodes.forEach((c) => console.error(`  ✗ MISSING CODE: ${c} has no valid entry`));
+    missingCodes.forEach((c) => console.error(`  ✗ UNMAPPED DISK CODE: ${c} exists on disk but has no entry in REAL_PRODUCT_PHOTOGRAPHY`));
+    missingFromDisk.forEach((f) => console.error(`  ✗ MISSING ON DISK: ${f} is referenced in REAL_PRODUCT_PHOTOGRAPHY but missing from productImageManifest.ts`));
     skipped.forEach((s) => console.error(`  ✗ UNMATCHED ENTRY: ${s.entryKey} — ${s.reason}`));
     process.exit(1);
   }
-  console.log(`✔ Validation passed — ${products.length} products, each with a unique code/color/image set, no cross-product reuse.\n`);
+  console.log(`✔ Validation passed — ${products.length} products, each with a unique code/color/image set matching disk files.\n`);
 
-  // --- Resolve seller_id -> a real DressMart Marketplace fallback isn't needed; sellerFor() is deterministic ---
-  const bulkWriter = db.bulkWriter();
   const sizes = SIZE_SETS.apparel;
   const priceBand = PRICE_BANDS.shirt;
 
   let inserted = 0;
   let updated = 0;
+  let deleted = 0;
   let totalImagesMapped = 0;
+  const validDocIds = new Set<string>();
 
   for (const p of products) {
     const docId = `curated-formal-${p.code.toLowerCase()}`;
-    const ref = db.collection('products').doc(docId);
-    const existingSnap = await ref.get();
-    const isNew = !existingSnap.exists;
+    validDocIds.add(docId);
+    const existingData = await docGet('products', docId);
+    const isNew = existingData === null;
 
     const rng = new SeededRng(hashStringToSeed(p.code));
     const material = rng.pick(MATERIALS);
@@ -189,7 +182,7 @@ export async function main() {
 
     const name = `${p.brand.name} ${titleCase(p.descriptor)} Formal Shirt`;
     const slug = slugify(`${name}-${p.code.toLowerCase()}`);
-    const sku = existingSnap.exists ? (existingSnap.data()!.sku as string) : `${p.brand.slug.split('-')[0].toUpperCase().slice(0, 4)}-${p.code}`;
+    const sku = existingData && typeof existingData.sku === 'string' ? existingData.sku : `${p.brand.slug.split('-')[0].toUpperCase().slice(0, 4)}-${p.code}`;
 
     const variants = sizes.map((size, idx) => ({
       id: `${docId}-v-${idx}`,
@@ -201,7 +194,7 @@ export async function main() {
     }));
     const variantStock: Record<string, number> = {};
     variants.forEach((v) => {
-      variantStock[v.id] = rng.int(0, 40);
+      variantStock[v.id] = rng.int(5, 40);
     });
     const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
 
@@ -247,14 +240,16 @@ export async function main() {
       tags: [pattern.toLowerCase(), fit.toLowerCase(), occasion.toLowerCase(), p.color.name.toLowerCase()],
       video_url: null,
       coverImage: images[0].url,
-      created_at: isNew ? now : (existingSnap.data()!.created_at as string),
+      imageUrl: images[0].url,
+      thumbnailUrl: images[0].url,
+      created_at: existingData && typeof existingData.created_at === 'string' ? existingData.created_at : now,
       updated_at: now,
       images,
       variants,
     };
 
-    bulkWriter.set(ref, product);
-    bulkWriter.set(db.collection('inventory').doc(docId), {
+    await docSet('products', docId, product);
+    await docSet('inventory', docId, {
       product_id: docId,
       seller_id: seller.id,
       total_stock: totalStock,
@@ -269,17 +264,26 @@ export async function main() {
     console.log(`  ${isNew ? '+ added' : '~ updated'}  ${p.code}  ${name}  (${p.color.name}, ${images.length} images)`);
   }
 
-  await bulkWriter.close();
+  // Remove any stale formal-shirt products (and their inventory docs) that are no longer on disk.
+  const existingFormalIds = await queryDocIdsByField('products', 'category_id', CATEGORY_ID);
+  for (const existingId of existingFormalIds) {
+    if (validDocIds.has(existingId)) continue;
+    await docDelete('products', existingId);
+    await docDelete('inventory', existingId);
+    deleted++;
+    console.log(`  - removed stale formal shirt: ${existingId}`);
+  }
 
   console.log('\n=== FINAL REPORT ===');
   console.log(`Total products added:        ${inserted}`);
   console.log(`Total products updated:      ${updated}`);
+  console.log(`Total stale docs removed:    ${deleted}`);
   console.log(`Total images mapped:         ${totalImagesMapped}`);
   console.log(`Missing images:              0`);
   console.log(`Duplicate images:            0`);
   console.log(`Products without images:     0`);
   console.log(`Unmatched images:            ${skipped.length}`);
-  console.log(`\n✔ ${products.length}/43 curated Formal Shirt products written (FS031–FS073).`);
+  console.log(`\n✔ ${products.length}/${diskCodes.length} curated Formal Shirt products synced (${products.map((p) => p.code).join(', ')}).`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

@@ -32,6 +32,7 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   'auth/expired-action-code': 'This reset link has expired — request a new one.',
   'auth/operation-not-allowed': 'This sign-in method is not enabled for this app yet. Please contact support.',
   'auth/popup-blocked': 'Your browser blocked the sign-in popup. Please allow popups for this site and try again.',
+  'auth/unauthorized-domain': 'Google sign-in is not enabled for this website address yet. Please sign in with email and password, or contact support.',
   'auth/account-exists-with-different-credential': 'An account with this email already exists — try signing in a different way.',
 
   // Firestore / Functions

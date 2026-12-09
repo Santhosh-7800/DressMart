@@ -3,7 +3,6 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   signInWithCredential,
   getRedirectResult,
   signInWithPhoneNumber,
@@ -77,13 +76,6 @@ async function touchLastLogin(uid: string): Promise<string> {
   return now;
 }
 
-/** True on a mobile *browser* (not the native app — that's handled separately in signInWithGoogle,
- *  via the native Google Sign-In plugin). signInWithPopup() gives a poor UX on a phone browser, so
- *  signInWithGoogle() uses signInWithRedirect() there instead. */
-function isMobileSignIn(): boolean {
-  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-}
-
 let googleSignInInitialized = false;
 
 export const authService = {
@@ -120,10 +112,8 @@ export const authService = {
    * every Google account currently signed into the browser every time — without it, Google may
    * silently reuse whichever account was last selected instead of showing the chooser.
    *
-   * signInWithPopup() on desktop (resolves synchronously, so the caller gets the resulting Profile
-   * back directly); signInWithRedirect() on mobile web (see isMobileSignIn). The redirect path
-   * returns `null` immediately — the browser navigates away to Google and back, so the actual
-   * sign-in is completed by completeGoogleRedirectSignIn() once the app reloads.
+   * On the web (desktop and mobile browsers alike) this uses signInWithPopup(), so the caller gets
+   * the resulting Profile back directly — see the comment at the call site for why redirect isn't used.
    *
    * Inside the native Android app, neither of those is used at all — signInWithRedirect/Popup both
    * go through a browser tab and Firebase's own authDomain handler page, which reads as "leaving the
@@ -139,9 +129,12 @@ export const authService = {
     // restarts. Without this, the auth instance would silently keep whatever persistence mode a
     // *previous* sign-in call last set (e.g. an earlier "remember me" unchecked attempt), signing
     // this user out sooner than expected on next launch even though their Firestore data is untouched.
-    await setPersistence(auth, browserLocalPersistence);
+    // On the web this is applied AFTER the popup (below), not here: any `await` between the user's
+    // tap and signInWithPopup() lets mobile Safari treat the popup as unsolicited and block it.
+    // setPersistence() on an already-signed-in user simply moves that session to the new storage.
 
     if (Capacitor.isNativePlatform()) {
+      await setPersistence(auth, browserLocalPersistence);
       const { SocialLogin } = await import('@capgo/capacitor-social-login');
       if (!googleSignInInitialized) {
         await SocialLogin.initialize({ google: { webClientId: env.googleWebClientId } });
@@ -162,11 +155,14 @@ export const authService = {
 
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    if (isMobileSignIn()) {
-      await signInWithRedirect(auth, provider);
-      return null;
-    }
+    // Popup on every browser, phones included. signInWithRedirect() is broken whenever the site is
+    // served from a different domain than the Firebase authDomain (e.g. *.onrender.com vs
+    // ds-looks.firebaseapp.com): modern mobile Chrome/Safari partition third-party storage, so the
+    // redirect returns to the site with no result and the user silently lands back signed out.
+    // Firebase's own guidance for that setup is to use signInWithPopup(). On a phone the "popup"
+    // simply opens as a new tab and closes itself once an account is picked.
     const cred = await signInWithPopup(auth, provider);
+    await setPersistence(auth, browserLocalPersistence);
     const profile = await ensureProfileDoc(cred.user);
     const last_login_at = await touchLastLogin(cred.user.uid);
     return { ...profile, last_login_at };

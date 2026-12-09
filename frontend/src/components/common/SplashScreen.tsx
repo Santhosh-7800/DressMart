@@ -1,43 +1,32 @@
 import { useState } from 'react';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-/** Same breakpoint AdminDashboardPage/StaffDashboardPage/ProfilePage already use to split their own
- *  desktop vs mobile layouts — reused here so "desktop" means the same thing everywhere in the app. */
-const DESKTOP_QUERY = '(min-width: 768px)';
-
-const LOGO_BANNER = '/images/splash/ds-looks-logo-banner.webp';
+/** DS Looks logo (monogram + wordmark + "Men's Wear"), cropped tight to the artwork on a white
+ *  background. Source artwork: design-assets/splash/ds-looks-logo-original.png. */
+const LOGO = '/images/splash/ds-looks-logo.webp';
 
 /**
  * Branded boot splash — shown while CatalogHealthGate is waiting on the one-time catalog probe
  * and/or AuthContext's initial auth restore (see CatalogHealthGate.tsx, which owns the timing/exit
  * transition; this component is purely presentational).
  *
- * Same on every screen size (phone website, Android app, desktop): the DS Looks logo banner on a
- * black screen. The banner's own background is black, so the two blend together.
+ * Identical on every platform (desktop website, phone website, Android app): the DS Looks logo
+ * centred on plain white. The logo's own background is white, so it blends into the screen with no
+ * visible edge, and the Android app's native launch image (res/drawable*\/splash.png) is the same
+ * logo on white — so the hand-off from the native launch screen to this one is seamless.
  *
- * Layout: desktop shows the whole wide banner; phones use a square box with the banner
- * `object-cover`-cropped to its centre, which keeps the logo + tagline large (the full 2:1 banner
- * would be tiny on a narrow screen).
+ * Sized to fit both dimensions (`object-contain`, never cropped): ~70% of the width on a phone,
+ * capped on wide screens so it doesn't become huge on a desktop monitor.
  *
  * `exiting` drives the fade/scale-out transition (see CatalogHealthGate). The transition lives on
  * this component's own root: a `transform` on an ancestor of a `fixed` element would reposition it
  * relative to that ancestor instead of the viewport.
  */
 export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [loaded, setLoaded] = useState(false);
-
-  // The banner's background has faint glow/reflection right up to its edges, which shows as a
-  // visible rectangle against the pure-black screen. Desktop: fade all four edges. Phones: the
-  // screen's own sides already are the image's sides (the logo fills the width), so only fade top
-  // and bottom — a side fade would dim the ends of the logo.
-  const bannerMask = isDesktop
-    ? 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%)'
-    : 'linear-gradient(to bottom, transparent 0%, #000 18%, #000 80%, transparent 100%)';
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black transition-all duration-300 ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-white px-6 pt-safe pb-safe transition-all duration-300 ease-out ${
         exiting ? 'pointer-events-none scale-105 opacity-0' : 'scale-100 opacity-100'
       }`}
       role="status"
@@ -45,14 +34,13 @@ export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
       aria-label="Loading DS Looks"
     >
       <img
-        src={LOGO_BANNER}
-        alt="DS Looks — Men's & Kids' Wear"
+        src={LOGO}
+        alt="DS Looks — Men's Wear"
         onLoad={() => setLoaded(true)}
         // Fades in once decoded rather than painting top-to-bottom on a slow connection.
-        className={`transition-opacity duration-300 ease-out ${loaded ? 'opacity-100' : 'opacity-0'} ${
-          isDesktop ? 'aspect-[1804/872] w-[min(92vw,1400px)] object-contain' : 'aspect-square w-full max-w-md object-cover pt-safe'
+        className={`h-auto max-h-[50vh] w-[70vw] max-w-[420px] object-contain transition-opacity duration-300 ease-out ${
+          loaded ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{ maskImage: bannerMask, WebkitMaskImage: bannerMask }}
         fetchPriority="high"
         decoding="sync"
       />

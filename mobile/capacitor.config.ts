@@ -12,9 +12,9 @@ const config: CapacitorConfig = {
   // dist/ stays at the repo root (shared with the GitHub Pages web deploy) — this config now
   // lives one level down in mobile/, hence '../dist'.
   webDir: '../dist',
-  backgroundColor: '#131921',
+  backgroundColor: '#FFFFFF',
   android: {
-    backgroundColor: '#131921',
+    backgroundColor: '#FFFFFF',
   },
   // Only Google Sign-In is actually implemented (see authService.ts) — disabling the other
   // providers keeps their unconfigured native dependencies (Facebook/Apple/Twitter SDKs) out of

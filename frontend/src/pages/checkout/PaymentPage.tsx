@@ -20,6 +20,7 @@ import type { Coupon, PaymentMethod } from '@/types';
 /** Minimal shape of the global injected by checkout.razorpay.com/v1/checkout.js — no official types package for it. */
 interface RazorpayCheckoutInstance {
   open: () => void;
+  on: (event: 'payment.failed', callback: (response: { error: { description?: string; reason?: string } }) => void) => void;
 }
 interface RazorpayCheckoutOptions {
   key: string;
@@ -161,6 +162,11 @@ export function PaymentPage() {
           }
         },
         modal: { ondismiss: () => setIsProcessing(false) },
+      });
+      // A failed attempt (declined card, UPI timeout, etc.) keeps the Razorpay modal open so the
+      // buyer can retry with another method — just surface why it failed. No order is placed.
+      checkout.on('payment.failed', (response) => {
+        toast.error(response.error?.description || 'Payment failed. Please try again or use another payment method.');
       });
       checkout.open();
     } catch (error) {

@@ -37,9 +37,16 @@ export const createRazorpayOrder = onCall<CreateRazorpayOrderData>(
       // Razorpay charges and what the order is billed for can never diverge.
       const amountRupees = await getCartTotal({ uid: request.auth.uid, addressId, couponCode, cart });
 
+      // Razorpay rejects orders under ₹1 (100 paise) — fail with a readable message instead of an
+      // opaque gateway error.
+      const amountPaise = Math.round(amountRupees * 100);
+      if (amountPaise < 100) {
+        throw new HttpsError('invalid-argument', 'Order total must be at least ₹1 to pay online.');
+      }
+
       const razorpay = getRazorpayClient();
       const order = await razorpay.orders.create({
-        amount: Math.round(amountRupees * 100),
+        amount: amountPaise,
         currency: 'INR',
         receipt,
       });
